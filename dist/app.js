@@ -38,8 +38,7 @@
   }
   function preview() {
     const d=read()
-    const filled=details.filter(row=>d[row[1]]).length+Number(Boolean(d.date))
-    const sample=!d.school && !logo && !d.title && !filled
+    const sample=!d.school && !logo && !d.title && !d.date && !details.some(row=>d[row[1]])
     $('findMine').hidden=!d.school
     $('schoolName').textContent=sample?'明远大学':d.school||'学校名称'
     $('kindName').textContent=d.kind
@@ -58,7 +57,7 @@
     }
     $('month').textContent=sample?'二〇二六年六月':d.date||'年　月'
     $('cover').classList.toggle('long', d.title.length>28||d.school.length>11)
-    $('detailState').textContent=filled?'已填 '+filled+' 项':'姓名、学号、导师等'
+    Object.assign($('fontLine').style,{fontFamily:fonts[d.font],fontSize:d.size+'pt',lineHeight:d.line})
     $('styleState').textContent=[d.font,edit.elements.namedItem('size').selectedOptions[0].text,d.line+' 倍行距'].join(' · ')
     const margins=['top','right','bottom','left'].map(k=>(d.margins[k]/2.1)+'cqw')
     $('paper').style.setProperty('--margins',margins.join(' '))
@@ -166,9 +165,10 @@
       btn.setAttribute('aria-pressed',String(btn.dataset.page===(pageGroup[page]||page)))
     }
     $('turnTo').value=page
+    $('turnTo').title=pageLabels[pageOrder.indexOf(page)]
     $('previousPage').disabled=page===pageOrder[0]
     $('nextPage').disabled=page===pageOrder.at(-1)
-    if ($('big').open) $('big').scrollTop=0
+    if ($('big').open) scrollPaper()
     fitPreview()
   }
   buildPreview()
@@ -185,9 +185,64 @@
     preview()
   })
   listen('editor','change',preview)
-  for(const id of ['personal','format']) listen(id,'toggle',()=>{
-    if($(id).open) setPage(id==='format'?'body':'cover')
+  const tabs=Array.from($('editorTabs').querySelectorAll('button'))
+  function editTab(id){
+    for(const tab of tabs){
+      const active=tab.dataset.tab===id
+      tab.setAttribute('aria-selected',String(active))
+      tab.tabIndex=active?0:-1
+      $(tab.dataset.tab).hidden=!active
+    }
+    hideSuggestions()
+    setPage(id==='format'?'body':'cover')
+  }
+  for (const [i,tab] of tabs.entries()) {
+    tab.onclick=()=>editTab(tab.dataset.tab)
+    tab.onkeydown=e=>{
+      const n=tabs.length
+      const next={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[e.key]
+      if(next==null)return
+      e.preventDefault()
+      tabs[next].focus()
+      editTab(tabs[next].dataset.tab)
+    }
+  }
+  function jumpTo(target,focus){
+    $(target).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'})
+    $(focus).focus({preventScroll:true})
+  }
+  listen('mobilePreview','click',()=>jumpTo('preview','turnTo'))
+  listen('backToForm','click',()=>jumpTo('generator',$('editorTabs').querySelector('[aria-selected=true]').id))
+  $('preview').addEventListener('keydown',e=>{
+    if(e.target.closest('select')||e.altKey||e.ctrlKey||e.metaKey)return
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault()
+      const next=pageOrder.indexOf(visiblePage)+(e.key==='ArrowLeft'?-1:1)
+      if(pageOrder[next])setPage(pageOrder[next])
+    }
   })
+  // Scroll the sheet independently, so navigation stays reachable at any magnification.
+  let magnification=100
+  function scrollPaper() {
+    const box=$('stage')
+    box.scrollTop=0
+    box.scrollLeft=(box.scrollWidth-box.clientWidth)/2
+  }
+  function zoom(percent) {
+    const box=$('stage')
+    const y=box.scrollTop/box.scrollHeight||0
+    magnification=Math.min(250,Math.max(75,percent))
+    box.style.setProperty('--scale',magnification/100)
+    $('scale').textContent=magnification+'%'
+    $('smaller').disabled=magnification===75
+    $('larger').disabled=magnification===250
+    scrollPaper()
+    box.scrollTop=y*box.scrollHeight
+  }
+  listen('smaller','click',()=>zoom(magnification-25))
+  listen('larger','click',()=>zoom(magnification+25))
+  listen('scale','click',()=>zoom(100))
+  listen('big','click',e=>{ if(e.target===$('big')) $('big').close() })
   listen('expand','click',()=>{
     const dlg=$('big')
     if (dlg.open) { dlg.close(); return }
@@ -196,10 +251,13 @@
     $('expand').setAttribute('aria-label','关闭放大预览')
     $('expand').title='关闭放大预览'
     dlg.showModal()
-    $('expand').focus()
+    zoom(100)
+    scrollPaper()
+    $('expand').focus({preventScroll:true})
   })
   listen('big','close',()=>{
     $('generator').append($('preview'))
+    $('stage').style.removeProperty('--scale')
     $('expand').querySelector('use').setAttribute('href','#i-zoom')
     $('expand').setAttribute('aria-label','放大预览')
     $('expand').title='放大预览'
@@ -288,7 +346,7 @@
   listen('confirm','close',()=>{
     if ($('confirm').returnValue!=='reset') return
     edit.reset()
-    $('personal').open=$('format').open=false
+    editTab('basic')
     $('school').removeAttribute('aria-invalid')
     $('schoolError').textContent=''
     clearLogo()
@@ -301,6 +359,10 @@
   }
   listen('more','click',()=>toggleMenu($('wordMenu').hidden))
   document.addEventListener('click',event=>{ if(!event.target.closest('.split')) toggleMenu(false) })
+  document.addEventListener('focusin',event=>{if(!event.target.closest('.split'))toggleMenu(false)})
+  listen('more','keydown',e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();toggleMenu(true);$('wordMenu').querySelector('button').focus()}
+  })
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&!$('wordMenu').hidden) {toggleMenu(false);$('more').focus()}
   })
@@ -310,13 +372,14 @@
     if(loading) return
     const d=read()
     if (!d.school) {
+      editTab('basic')
       $('schoolError').textContent='请先填写学校名称。'
       $('school').setAttribute('aria-invalid','true')
       $('school').focus()
       return
     }
     if (!edit.checkValidity()) {
-      $('format').open=true
+      editTab('format')
       requestAnimationFrame(()=>edit.reportValidity())
       return
     }
@@ -371,6 +434,7 @@
   function useSchool(name) {
     if (!name) return
     if ($('school').value.trim()!==name) clearLogo()
+    editTab('basic')
     $('school').value=name.slice(0,28)
     hideSuggestions()
     setPage('cover')
@@ -483,6 +547,7 @@
     use.onclick=()=>useSchool(item.school)
     const url=link(item.source==='学校官网'?'学校官网':'GitHub',item.url)
     url.prepend(icon(item.source==='学校官网'?'school':'github'))
+    url.append(icon('chevron'))
     url.setAttribute('aria-label',item.school+' '+item.title+' · '+item.source)
     actions.append(url,use)
     article.append(head,title,element('p',item.description),formats,actions)
@@ -595,8 +660,9 @@
   })
   function route() {
     const library=location.hash==='#library'
-    $('headline').textContent=library?'高校论文模板库':'毕业论文模板生成器'
-    $('subtitle').textContent=library?'收录 '+colleges.size+' 所高校的 '+CATALOG.length+' 个资源，涵盖学校官网与 GitHub 社区项目。':'填入校名，上传校徽，定制你的 Word 与 LaTeX 论文模板。'
+    $('librarySubtitle').textContent=colleges.size+' 所高校 · '+CATALOG.length+' 个资源入口'
+    document.body.classList.toggle('browsing',library)
+    $('librarySubtitle').append(element('span','学校官网与 GitHub 社区模板'))
     $('generator').hidden=library
     $('library').hidden=!library
     $(library?'libraryTab':'generateTab').setAttribute('aria-current','page')
@@ -604,6 +670,7 @@
     document.title='ThesisKit · '+(library?'查找论文模板':'毕业论文模板生成器')
     if (!library) cancelSearch()
     window.scrollTo(0,0)
+    if(!library)requestAnimationFrame(fitPreview)
   }
   function findMine() {
     hideSuggestions()
@@ -616,14 +683,7 @@
   $('guide').querySelector('.icon').onclick=()=>$('guide').close()
   listen('goLibrary','click',()=>{$('guide').close();findMine()})
   window.addEventListener('hashchange',route)
-  function resizeDesk(){
-    const base=edit.offsetHeight
-    if(base) $('generator').style.setProperty('--desk-height',Math.max(540,Math.min(base,Math.max(652,window.innerHeight-40)))+'px')
-  }
-  if(window.ResizeObserver)new ResizeObserver(resizeDesk).observe(edit)
-  window.addEventListener('resize',resizeDesk)
   preview()
   filter()
   route()
-  resizeDesk()
 })()
