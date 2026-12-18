@@ -221,6 +221,21 @@
       if(pageOrder[next])setPage(pageOrder[next])
     }
   })
+  // Swipe on the inset paper only. Leave vertical scroll, pinch zoom and the enlarged reader native.
+  let gesture=null
+  listen('paper','pointerdown',e=>{
+    gesture=e.isPrimary && e.pointerType==='touch' && !$('big').open && !e.target.closest('button')
+      ? {x:e.clientX,y:e.clientY,id:e.pointerId} : null
+  })
+  listen('paper','pointercancel',()=>{gesture=null})
+  listen('paper','pointerup',e=>{
+    if (gesture?.id!==e.pointerId) return
+    const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y
+    gesture=null
+    if (Math.abs(dx)<50 || Math.abs(dx)<Math.abs(dy)*1.8) return
+    const target=pageOrder[pageOrder.indexOf(visiblePage)+(dx<0?1:-1)]
+    if (target) setPage(target)
+  })
   // Scroll the sheet independently, so navigation stays reachable at any magnification.
   let magnification=100
   function scrollPaper() {
@@ -513,11 +528,10 @@
     return svg
   }
   let savedOnly=false
-  function card(item) {
+  function card(item,index) {
     const article=element('article',null,'resource panel')
     const head=element('div',null,'row')
-    const badge=element('div',null,'doc-icon '+(item.format==='LaTeX'?'tex':item.format==='Word'?'word':'mixed'))
-    badge.append(element('span',item.format==='LaTeX'?'TeX':item.format==='Word'?'W':'W +'))
+    const badge=element('span',String((page-1)*perPage+index+1).padStart(2,'0'),'number')
     badge.setAttribute('aria-hidden','true')
     const heading=element('div',null,'resource-heading')
     heading.append(element('h3',item.school),element('small',item.province+'　/　'+item.degree))
@@ -538,7 +552,7 @@
     }
     save.append(icon('bookmark'))
     sync()
-    head.append(badge,heading,save)
+    head.append(badge,heading)
     const title=element('h4',item.title)
     const formats=element('div',null,'formats')
     for(const f of item.format.split(' / ')) formats.append(element('span',f,f.toLowerCase()))
@@ -550,7 +564,9 @@
     url.append(icon('chevron'))
     url.setAttribute('aria-label',item.school+' '+item.title+' · '+item.source)
     actions.append(url,use)
-    article.append(head,title,element('p',item.description),formats,actions)
+    const summary=element('div',null,'description')
+    summary.append(title,element('p',item.description))
+    article.append(head,summary,formats,actions,save)
     return article
   }
   let current=null
@@ -576,7 +592,7 @@
     $('starCount').textContent=bookmarks.size
     $('starFilter').setAttribute('aria-pressed',String(savedOnly))
     $('empty').hidden=!!all.length
-    $('empty').textContent=savedOnly&&!bookmarks.size?'还没有收藏的模板。点击资源右上角的书签，即可在本机收藏。':'未找到符合条件的模板。可以调整筛选、搜索 GitHub，或使用校名生成通用模板。'
+    $('empty').textContent=savedOnly&&!bookmarks.size?'还没有收藏的模板。点击资源旁的书签，即可在本机收藏。':'未找到符合条件的模板。可以调整筛选、搜索 GitHub，或使用校名生成通用模板。'
     $('useQuery').hidden=!q||query().length>28||(!bySchool(query())&&all.length>0)
     const pages=Math.max(1,Math.ceil(all.length/perPage))
     page=Math.min(requested,pages)
@@ -662,7 +678,7 @@
     const library=location.hash==='#library'
     $('librarySubtitle').textContent=colleges.size+' 所高校 · '+CATALOG.length+' 个资源入口'
     document.body.classList.toggle('browsing',library)
-    $('librarySubtitle').append(element('span','学校官网与 GitHub 社区模板'))
+    $('librarySubtitle').append(element('span','收录学校官网与 GitHub 社区模板'))
     $('generator').hidden=library
     $('library').hidden=!library
     $(library?'libraryTab':'generateTab').setAttribute('aria-current','page')

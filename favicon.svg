@@ -1,7 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" fill="none">
-<defs><linearGradient id="sheet" x1="6" y1="8" x2="34" y2="38" gradientUnits="userSpaceOnUse"><stop stop-color="#2F71FF"/><stop offset="1" stop-color="#1234CC"/></linearGradient></defs>
-<path d="M1 10 20 3Q22 2 24 3L43 10 22 18Z" fill="#2355F2"/>
-<path d="M2 14.5 19.9 21.5V41L3.9 34.6Q2 33.8 2 31.8Z" fill="url(#sheet)"/>
-<path d="M24 21.5 42 14.5V20.3L30 25V28.7L42 24V30L30 34.7V38.6L24 41Z" fill="#3B7AFF"/>
-<path d="m30 25 12-4.7v-5.8l-12 4.7z" fill="#2256F2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="#e8c893">
+  <path d="M21.9 42C18.2 35.8 9 33.8 1.5 33.5V10.8l4.1.8V30c6 .8 13.3 5.6 16.3 12Zm4.2 0c3-6.4 10.3-11.2 16.3-12V11.6l4.1-.8v22.7C39 33.8 29.8 35.8 26.1 42Z"/>
+  <path d="M8.5 6C14 8 18.8 12 22.8 17.5v20C19 31.3 12.3 28.1 8.5 27Zm31 0C34 8 29.2 12 25.2 17.5v20c3.8-6.2 10.5-9.4 14.3-10.5Z"/>
+  <path d="M24 1.2c.8 4.8 1.8 5.7 6.1 6.7-4.3 1.1-5.3 2.3-6.1 6.6-.8-4.3-1.8-5.5-6.1-6.6C22.2 6.9 23.2 6 24 1.2Z"/>
 </svg>
