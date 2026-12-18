@@ -2,7 +2,7 @@
 
 生成器、模板库与 README 页首共用[图书馆背景](../dist/hall.webp)。这幅虚构的图书馆场景由 OpenAI 内置图像生成工具 `image_gen` 制作，转为 WebP 后与站点一起托管。图片没有对应的真实学校。书脊、纸张和分页书签由 CSS 绘制，论文内容在浏览器中排版。
 
-[生成器](edition/editor.png) 和 [模板库](edition/school-library.png) 是实际界面截图。[四个样页](edition/pages.png) 来自 [XeLaTeX 编译的示例论文](../dist/example.pdf)。示例中的柱状图根据模拟数据绘制。
+[生成器](burgundy/editor.png) 和 [模板库](burgundy/school-library.png) 是实际界面截图。[四个样页](burgundy/pages.png) 来自 [XeLaTeX 编译的示例论文](../dist/example.pdf)。示例中的柱状图根据模拟数据绘制。
 
 ## 图书馆背景提示词
 
