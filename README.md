@@ -1,10 +1,10 @@
-[![ThesisKit · 毕业论文模板生成器与高校模板库](docs/interface/banner.png)](https://magic-fortune.github.io/ThesisKit/)
+[![ThesisKit · 毕业论文模板生成器与高校模板库](docs/edition/banner.png)](https://magic-fortune.github.io/ThesisKit/)
 
 <p align="center">
-  <a href="https://magic-fortune.github.io/ThesisKit/"><img src="docs/interface/start.png" height="39" alt="在线生成模板"></a>&nbsp;
-  <a href="https://magic-fortune.github.io/ThesisKit/#library"><img src="docs/interface/browse.png" height="39" alt="浏览高校模板库"></a>&nbsp;
-  <a href="https://magic-fortune.github.io/ThesisKit/example.pdf"><img src="docs/interface/pdf.png" height="39" alt="查看样稿 PDF"></a>&nbsp;
-  <a href="https://github.com/magic-fortune/ThesisKit/issues/new?template=school.yml"><img src="docs/interface/contribute.png" height="39" alt="补充学校模板"></a>
+  <a href="https://magic-fortune.github.io/ThesisKit/"><img src="docs/edition/start.png" height="39" alt="在线生成模板"></a>&nbsp;
+  <a href="https://magic-fortune.github.io/ThesisKit/#library"><img src="docs/edition/browse.png" height="39" alt="浏览高校模板库"></a>&nbsp;
+  <a href="https://magic-fortune.github.io/ThesisKit/example.pdf"><img src="docs/edition/pdf.png" height="39" alt="查看样稿 PDF"></a>&nbsp;
+  <a href="https://github.com/magic-fortune/ThesisKit/issues/new?template=school.yml"><img src="docs/edition/contribute.png" height="39" alt="补充学校模板"></a>
 </p>
 
 **想直接开始写？** 填入校名，选好论文类型，即可下载 Word 文档或 LaTeX 工程。校徽、题目和作者信息都可以后补，生成过程在浏览器内完成。
@@ -13,7 +13,7 @@
 
 ## 看一份完整的毕业论文样稿
 
-[![示例论文第 4、5、7、9 页，依次展示可跳转的目录、四级标题、三线表和插图、参考文献](docs/interface/pages.png)](https://magic-fortune.github.io/ThesisKit/example.pdf)
+[![示例论文第 4、5、7、9 页，依次展示可跳转的目录、四级标题、三线表和插图、参考文献](docs/edition/pages.png)](https://magic-fortune.github.io/ThesisKit/example.pdf)
 
 [打开 11 页 PDF 样稿 ↗](https://magic-fortune.github.io/ThesisKit/example.pdf)　·　以「高校图书馆座位利用率研究」为例，从计数到公式，再到图表与结论。校名、人物和观测数据均为示例，定稿前请替换为自己的材料。
 
@@ -26,11 +26,11 @@
 
 ## 定制自己的模板
 
-[![ThesisKit 生成器，左侧调整论文信息，右侧实时查看 A4 排版](docs/interface/editor.png)](https://magic-fortune.github.io/ThesisKit/)
+[![ThesisKit 生成器，左侧调整论文信息，右侧实时查看 A4 排版](docs/edition/editor.png)](https://magic-fortune.github.io/ThesisKit/)
 
 选择本科毕业设计、本科毕业论文、硕士或博士学位论文。支持上传 5 MB 以内的 PNG、JPEG、WebP 校徽。在「作者信息」填写院系和指导教师，在「排版设置」调整字体、字号、行距和页边距。
 
-点击目录跳转章节。电脑上把焦点移到预览按钮后，可以按左右方向键翻页。手机上点击「预览论文」即可跳到样稿。点击预览右下角的放大按钮后，可调整阅读比例，点击百分比恢复原始大小。
+点击目录跳转章节。电脑上把焦点移到预览按钮后，可以按左右方向键翻页。手机上点击「预览论文」即可跳到样稿，在纸面左右滑动即可翻页。点击放大按钮后，可调整阅读比例，点击百分比恢复原始大小。
 
 | 下载 | 怎样使用 |
 | --- | --- |
@@ -40,12 +40,12 @@
 
 ## 查找学校已有模板
 
-[![高校模板库，可筛选地区、学位、格式和来源](docs/interface/school-library.png)](https://magic-fortune.github.io/ThesisKit/#library)
+[![高校模板库，可筛选地区、学位、格式和来源](docs/edition/school-library.png)](https://magic-fortune.github.io/ThesisKit/#library)
 
 目前收录 **101 所高校**，覆盖 28 个省级地区，共 **40 个学校官网入口**和 **66 个 GitHub 项目**。
 
 - 试试输入「桂林电子科技大学」「桂电」或 `GUET`。可按地区、学位、格式和来源组合筛选，并将常用链接收藏到当前浏览器。
-- 点击卡片上的「学校官网」或「GitHub」打开原始资源。「用此校名生成」只会将校名带入通用生成器。
+- 点击列表中的「学校官网」或「GitHub」打开原始资源。「用此校名生成」只会将校名带入通用生成器。
 - 未找到学校时，可直接搜索 GitHub 公开项目，也欢迎 [推荐一个模板或报告失效链接](https://github.com/magic-fortune/ThesisKit/issues/new?template=school.yml)。
 
 <details>

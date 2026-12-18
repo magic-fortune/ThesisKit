@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" fill="none" stroke="#173f92">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" fill="none" stroke="#20483c">
   <defs><path id="ring" d="M18,72a52,52,0,1,1,104,0"/><path id="arc" d="M12,68a58,58,0,0,0,116,0"/>
   <g id="leaf"><path d="M65 109Q32 102 30 67" stroke-width="2"/>
-    <path fill="#173f92" d="M31 78Q22 70 28 60Q34 68 31 78M34 88Q24 84 24 74Q31 77 34 88M42 98Q31 98 26 88Q36 89 42 98M54 105Q43 109 35 100Q44 98 54 105M65 110Q55 116 48 110Q56 106 65 110M32 82Q32 72 39 68Q39 76 32 82M37 90Q35 81 42 77Q43 84 37 90M46 99Q40 89 45 85Q50 92 46 99M57 105Q49 100 51 94Q58 99 57 105"/></g></defs>
+    <path fill="#20483c" d="M31 78Q22 70 28 60Q34 68 31 78M34 88Q24 84 24 74Q31 77 34 88M42 98Q31 98 26 88Q36 89 42 98M54 105Q43 109 35 100Q44 98 54 105M65 110Q55 116 48 110Q56 106 65 110M32 82Q32 72 39 68Q39 76 32 82M37 90Q35 81 42 77Q43 84 37 90M46 99Q40 89 45 85Q50 92 46 99M57 105Q49 100 51 94Q58 99 57 105"/></g></defs>
   <circle cx="70" cy="70" r="67" stroke-width="3"/><circle cx="70" cy="70" r="63"/><circle cx="70" cy="70" r="45" stroke-width="1.8"/>
-  <text fill="#173f92" stroke="none" text-anchor="middle" font-weight="700" font-family="Georgia,serif" font-size="10" letter-spacing="1.15"><textPath href="#ring" startOffset="50%">MINGYUAN UNIVERSITY</textPath></text>
-  <text fill="#173f92" stroke="none" font-family="STKaiti,KaiTi,serif" font-weight="700" font-size="14" text-anchor="middle"><textPath href="#arc" startOffset="50%">明　远　大　学</textPath></text>
-  <path fill="#173f92" d="M15 63l2 5 5 .4-4 3.5 1 5-4-3-4 3 1-5-4-3.5 5-.4zM125 63l2 5 5 .4-4 3.5 1 5-4-3-4 3 1-5-4-3.5 5-.4z"/>
+  <text fill="#20483c" stroke="none" text-anchor="middle" font-weight="700" font-family="Georgia,serif" font-size="10" letter-spacing="1.15"><textPath href="#ring" startOffset="50%">MINGYUAN UNIVERSITY</textPath></text>
+  <text fill="#20483c" stroke="none" font-family="STKaiti,KaiTi,serif" font-weight="700" font-size="14" text-anchor="middle"><textPath href="#arc" startOffset="50%">明　远　大　学</textPath></text>
+  <path fill="#20483c" d="M15 63l2 5 5 .4-4 3.5 1 5-4-3-4 3 1-5-4-3.5 5-.4zM125 63l2 5 5 .4-4 3.5 1 5-4-3-4 3 1-5-4-3.5 5-.4z"/>
   <use href="#leaf"/><use href="#leaf" transform="translate(140 0)scale(-1 1)"/>
-  <circle cx="70" cy="48" r="9" fill="#173f92"/>
+  <circle cx="70" cy="48" r="9" fill="#20483c"/>
   <path stroke-width="2.8" stroke-linejoin="round" d="m39 62 15-11 11 11m-10 3 22-13 8 7 5-4 11 10M46 69q10-1 24 6 14-7 24-6v17q-12-1-24 6-12-7-24-6zM70 76v16"/>
   <path stroke-width="2" d="M50 75q8 0 16 4m-16 1q8 0 16 4m24-9q-8 0-16 4m16 1q-8 0-16 4M44 90q14-1 26 6 12-7 26-6"/>
 </svg>
