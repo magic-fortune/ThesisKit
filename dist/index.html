@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="在浏览器中输入校名、上传校徽，免费生成 Word 和 LaTeX 毕业论文模板。也可以找到学校官网与 GitHub 上的已有模板。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ThesisKit · 毕业论文模板生成器</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+<script defer src="./word.js"></script>
+<script defer src="./latex.js"></script>
+<script defer src="./zip.js"></script>
+<script defer src="./catalog.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="i-new" viewBox="0 0 24 24"><path d="M19 13v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h7"/><path d="M19 2l3 3L11 16l-4 1 1-4zM16 5l3 3"/></symbol>
+<symbol id="i-books" viewBox="0 0 24 24"><path d="M3 4v16M7 4v16M11 4v16M15 5l4-1 4 15-4 1z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4.5M12 17v.2"/></symbol>
+<symbol id="i-school" viewBox="0 0 24 24"><path d="M2 9h20L12 3zM3 21h18M4 18h16M6 12v6M10 12v6M14 12v6M18 12v6"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1.7 8"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M6 18a5 5 0 0 1-1-9.9 7 7 0 0 1 13.6 1.4A4.3 4.3 0 0 1 18 18M12 21V10m-4 4 4-4 4 4"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12Q12-3.5 22 12 12 27.5 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2q0-5 8-5t8 5v2z"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-zoom" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M4 5l8-3 8 3v6q0 7-8 11-8-4-8-11zM8.5 12l2.5 2.5 5-5"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v6h5M9 12h6M9 16h6"/></symbol>
+<symbol id="i-word" viewBox="0 0 24 24"><path d="M7 6V3h14v18H7v-3M17 8h1m-1 4h1m-1 4h1"/><rect x="1" y="6" width="13" height="13" rx="1.5"/><path d="m4 10 1.7 5 1.8-4.8L9.3 15l1.7-5"/></symbol>
+<symbol id="i-tex" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="i-github" viewBox="0 0 24 24"><path d="M8 21v-3c-3 1-4-1-5-2m13 5v-4c0-.8-.2-1.4-.7-2 2.8-.4 5.7-1.4 5.7-6a5 5 0 0 0-1.4-3.5A5 5 0 0 0 19.5 2S18 2 16 3.5a15 15 0 0 0-8 0C6 2 4.5 2 4.5 2a5 5 0 0 0-.1 3.5A5 5 0 0 0 3 9c0 4.6 2.9 5.6 5.7 6a3 3 0 0 0-.7 2v1"/></symbol>
+</svg>
+<header><div class="wrap header">
+<a class="brand" href="#generate"><img width="36" height="36" src="./favicon.svg" alt="">ThesisKit</a>
+<nav aria-label="主导航">
+<a href="#generate" id="generateTab" aria-current="page"><svg><use href="#i-new"/></svg>生成模板</a>
+<a href="#library" id="libraryTab"><svg><use href="#i-books"/></svg>查找模板</a>
+</nav>
+<button id="help" class="quiet"><svg><use href="#i-help"/></svg>使用指南</button>
+</div></header>
+<main class="wrap">
+<noscript>请开启浏览器的 JavaScript，以便在本机生成论文模板。</noscript>
+<div id="generator">
+<form id="editor" class="panel" autocomplete="off" novalidate>
+<div class="row between"><h1>毕业论文模板生成器</h1><button type="button" id="resetButton" class="quiet"><svg><use href="#i-reset"/></svg>重置</button></div>
+<div class="field">
+<div class="row between"><label for="school">学校名称 <b aria-hidden="true">*</b></label><button type="button" class="link" id="findMine">查找已有模板</button></div>
+<div class="with-icon"><svg><use href="#i-school"/></svg><input id="school" name="school" maxlength="28" placeholder="例如，桂林电子科技大学" required aria-describedby="schoolError"></div>
+<div role="alert" class="error" id="schoolError"></div>
+</div>
+<div class="field">
+<label for="kind">论文类型</label>
+<select id="kind" name="kind"><option>本科毕业设计（论文）</option><option>本科毕业论文</option><option>硕士学位论文</option><option>博士学位论文</option></select>
+</div>
+<div class="field">
+<label for="logo">学校校徽 <span>选填</span></label>
+<input id="logo" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+<div class="upload-wrap">
+<button type="button" id="drop">
+<svg id="up"><use href="#i-upload"/></svg>
+<img id="thumb" alt="" hidden>
+<span><span id="prompt"><strong>点击上传校徽</strong> 或拖放图片到此处</span><small id="fileTip">PNG、JPG 或 WebP，最大 5 MB</small></span>
+</button>
+<button type="button" class="icon" hidden id="remove" aria-label="删除校徽" title="删除校徽"><svg><use href="#i-close"/></svg></button>
+</div>
+<div role="alert" class="error" id="fileError"></div>
+</div>
+<div class="field">
+<label for="title">论文题目 <span>选填</span></label>
+<input id="title" name="title" placeholder="可在下载后填写" maxlength="60">
+</div>
+<div class="options">
+<details id="personal"><summary><svg><use href="#i-user"/></svg>封面信息<small id="detailState">姓名、学号等</small><svg class="fold"><use href="#i-down"/></svg></summary>
+<div class="grid2">
+<label>学院<input name="college" placeholder="学院名称" maxlength="24"></label><label>专业<input name="major" placeholder="专业名称" maxlength="24"></label>
+<label>姓名<input name="author" placeholder="学生姓名" maxlength="18"></label><label>学号<input name="studentId" placeholder="学生学号" maxlength="18"></label>
+<label>指导教师<input name="advisor" placeholder="教师姓名" maxlength="18"></label><label>提交日期<input name="date" placeholder="如 2026 年 6 月" maxlength="15"></label>
+</div></details>
+<details id="format"><summary><svg><use href="#i-settings"/></svg>正文格式<small id="styleState">宋体 · 小四 · 1.5 倍行距</small><svg class="fold"><use href="#i-down"/></svg></summary>
+<div class="grid3">
+<label>字体<select name="font"><option>宋体</option><option>黑体</option><option>楷体</option></select></label>
+<label>字号<select name="size"><option value="12">小四</option><option value="10.5">五号</option><option value="14">四号</option></select></label>
+<label>行距<select name="line"><option>1.5</option><option>1.25</option><option>2</option></select></label>
+</div>
+<fieldset><legend>页边距 <span>15–35 mm</span></legend><div class="grid4">
+<label>上<input name="top" type="number" value="25" min="15" max="35" required></label><label>下<input name="bottom" type="number" value="25" min="15" max="35" required></label>
+<label>左<input name="left" type="number" value="30" min="15" max="35" required></label><label>右<input name="right" type="number" value="25" min="15" max="35" required></label></div></fieldset>
+</details>
+</div>
+<div class="actions">
+<div class="split">
+<button class="primary" type="submit" value="docx"><svg><use href="#i-word"/></svg>下载 Word</button>
+<button class="primary" id="more" type="button" aria-label="更多 Word 下载格式" aria-expanded="false" aria-controls="wordMenu"><svg><use href="#i-down"/></svg></button>
+<div id="wordMenu" hidden><button type="submit" value="docx">Word 文档 <small>.docx</small></button><button type="submit" value="dotx">Word 模板 <small>.dotx</small></button></div>
+</div>
+<button type="submit" class="outline" value="latex"><svg><use href="#i-tex"/></svg>下载 LaTeX</button>
+</div>
+<p class="privacy"><svg><use href="#i-shield"/></svg>文件在本机生成，校徽和个人信息不会上传</p>
+</form>
+<section class="panel preview" id="preview" aria-label="模板预览">
+<div class="toolbar">
+<h2><svg><use href="#i-eye"/></svg>实时预览</h2>
+<div id="pageTabs" aria-label="选择预览页面" role="group"><button data-page="cover" aria-pressed="true">封面</button><button data-page="abstract" aria-pressed="false">摘要</button><button data-page="body" aria-pressed="false">正文</button></div>
+<button id="expand" class="icon" aria-label="放大预览" title="放大预览"><svg><use href="#i-zoom"/></svg></button>
+</div>
+<div class="stage">
+<div id="paper">
+<div id="cover">
+<div id="seal"><img id="sealImg" src="./school.svg" alt=""></div>
+<div id="schoolName">明远大学</div>
+<div id="kindName">本科毕业设计（论文）</div>
+<div id="topic">基于深度学习的图像分类研究</div>
+<dl id="lines"></dl><div id="month"></div>
+</div>
+<div id="abstract" class="text" hidden>
+<h3>摘　要</h3>
+<p>在此简要介绍研究背景与需要解决的问题，说明选题的目的和意义。</p>
+<p>概述研究方法、主要步骤和关键结果。用具体的数据或现象说明研究发现，并给出与研究目标对应的结论。</p>
+<p>摘要应能独立阅读。请按学校规定调整篇幅，删除本段提示后再提交。</p>
+<p class="keys"><b>关键词</b>　关键词一；关键词二；关键词三</p>
+<div class="folio">I</div>
+</div>
+<div id="body" class="text" hidden>
+<h3>第 1 章　绪论</h3><h4>1.1　研究背景与意义</h4>
+<p>说明选题所处的实际场景与研究背景，指出现有方法尚未解决的具体问题，并说明课题的研究意义。</p>
+<h4>1.2　国内外研究现状</h4>
+<p>围绕研究问题梳理代表性工作，比较已有方法的适用条件与不足，并在引用处标注参考文献。</p>
+<h4>1.3　研究目标与内容</h4>
+<p>概括主要研究内容、技术路线和章节安排。后续章节依次介绍研究方法、结果与讨论、结论与展望。</p>
+<div class="folio">1</div>
+</div>
+</div>
+</div>
+<div class="caption"><span id="sample">示例预览</span><span>A4</span><span>通用版式，请以学校最新规范为准</span></div>
+</section>
+</div>
+<section id="library" hidden>
+<h1>查找论文模板</h1>
+<p>按学校名称或简称查找官网和社区资源。使用前请核对学院、学位和适用年份。</p>
+<form id="searchForm" class="row">
+<div class="with-icon"><svg><use href="#i-search"/></svg><input id="query" type="search" maxlength="50" placeholder="输入学校名称或简称，例如桂电、GUET" aria-label="搜索学校或模板"></div>
+<button class="primary" type="submit"><svg><use href="#i-github"/></svg>搜索 GitHub</button>
+</form>
+<div class="filters">
+<label>格式<select id="fileFilter"><option value="">全部格式</option><option>Word</option><option>LaTeX</option></select></label>
+<label>层次<select id="degreeFilter"><option value="">全部层次</option><option>本科</option><option>研究生</option></select></label>
+<label>来源<select id="sourceFilter"><option value="">全部来源</option><option>学校官网</option><option>GitHub</option></select></label>
+<button class="quiet" id="clearFilters"><svg><use href="#i-reset"/></svg>清空</button>
+</div>
+<div id="network" hidden>
+<div class="row between"><h2>GitHub 搜索结果</h2><a href="https://github.com/search" id="onGithub" target="_blank" rel="noopener noreferrer">在 GitHub 中查看</a></div>
+<p id="feedback" role="status"></p><div class="results" id="online"></div>
+</div>
+<div class="row between"><h2 id="count" aria-live="polite">已收录模板</h2><a id="useQuery" href="#generate">用此校名生成</a></div>
+<div class="results" id="results"></div>
+<p class="empty" id="empty" hidden>暂未收录符合条件的模板。可以调整筛选、搜索 GitHub，或直接用校名生成通用模板。</p>
+</section>
+</main>
+<dialog id="guide"><div class="row between"><h2>使用指南</h2><button autofocus class="icon" aria-label="关闭指南"><svg><use href="#i-close"/></svg></button></div>
+<h3>怎样生成自己学校的模板？</h3><p>只需填入校名。上传校徽后，图案会按原比例放在封面上。姓名、学号等可以留空，下载后再替换。示例学校与校徽仅供预览，不会写入文件。</p>
+<h3>怎样调整排版？</h3><p>打开「正文格式」可设置字体、字号、行距和页边距。预览展示排版示意，实际分页由 Word 或 XeLaTeX 决定。生成器使用通用格式，校名不能自动确定学院规范。</p>
+<h3>下载后怎么用？</h3><p>Word 默认下载可编辑的 .docx，旁边的菜单可下载 .dotx 模板。完成写作后，在目录上右键选择「更新域」，再选择「更新整个目录」。</p>
+<p>LaTeX 下载为 ZIP。可直接导入 Overleaf 并选择 XeLaTeX，或解压后在目录中运行两遍 <code>xelatex main.tex</code>。</p>
+<h3>想找学校发布的版本？</h3><p>「查找模板」可以离线筛选收录条目。点击「搜索 GitHub」才会将搜索词发送至 GitHub。社区项目由各自的作者维护，使用前请核对学校最新要求。</p>
+<button id="goLibrary" class="outline">查找已有模板</button></dialog>
+<dialog id="big" aria-label="放大预览"></dialog>
+<dialog id="confirm"><h2>重置模板？</h2><p>校徽、已填信息和格式设置都会清空。</p><form method="dialog" class="row"><button class="outline" value="cancel">取消</button><button class="primary" value="reset">确认重置</button></form></dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

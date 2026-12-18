@@ -1,0 +1,14 @@
+.openai/
+.sites-checkout*
+.DS_Store
+.env*
+node_modules/
+*.log
+*.aux
+*.docx
+*.dotx
+*.tex
+*.pdf
+*.zip
+
+/ThesisKit.html
