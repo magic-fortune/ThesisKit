@@ -44,7 +44,7 @@ fi
 pages_sha=$(git subtree split -q --prefix=dist "$main_sha") || stop '无法生成网站分支，请确认已安装 git subtree。'
 
 print '准备将当前 main 分支及提交历史公开到 GitHub，并将 dist 发布到 GitHub Pages。'
-if ! gh auth status --active --hostname github.com >/dev/null 2>&1; then
+if [[ -z "${GH_TOKEN:-}" && -z "${GITHUB_TOKEN:-}" ]] && ! gh auth status --active --hostname github.com >/dev/null 2>&1; then
   print '请按 GitHub CLI 提示在浏览器中登录 GitHub。'
   gh auth login --hostname github.com --git-protocol https --web || stop 'GitHub 登录未完成。'
 fi
