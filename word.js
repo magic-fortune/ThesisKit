@@ -111,7 +111,9 @@
     // Preserve the full title. Trade some inter-block space for additional lines.
     const fit = (s, max, lines, min) => Math.min(max, Math.max(min, Math.floor((width - 120) * lines / (20 * chars(s)))));
     const schoolPt = fit(school, 24, 1, 18);
-    const titlePt = fit(title, 22, 2, 17);
+    // Avoid a single trailing character on line two when 18–22 pt can fit the title.
+    const titlePt = chars(title) * 18 * 20 <= width - 160
+      ? fit(title, 22, 1, 18) : fit(title, 22, 2, 17);
     const long = chars(school) * schoolPt * 20 > width - 120 || titlePt < 22;
     const wraps = chars(title) * titlePt * 20 > width - 180;
     const extra = Math.max(0, (verticalMargins - mm(50)) / mm(20));
