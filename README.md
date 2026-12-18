@@ -1,5 +1,7 @@
 # ThesisKit · 毕业论文模板工坊
 
+[在线生成论文模板](https://magic-fortune.github.io/ThesisKit/)　·　[查找学校已有模板](https://magic-fortune.github.io/ThesisKit/#library)
+
 填入学校名称，按需上传校徽，直接在浏览器中生成可编辑的毕业论文模板。也可以先在「查找模板」里看看学校是否已经提供了正式版本。
 
 ## 生成模板

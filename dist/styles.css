@@ -146,7 +146,7 @@ body:has(dialog[open]){overflow:hidden}
 #big .stage{container-type:normal}
 #big #paper{width:min(100%,800px)}
 #big .toolbar{position:sticky;top:0;z-index:2}
-#toast{position:fixed;z-index:4;bottom:28px;left:50%;transform:translateX(-50%);border-radius:10px;background:#15284b;color:#fff;font-size:.9375rem;padding:12px 20px;box-shadow:0 4px 15px #273a6330;width:max-content;max-width:91vw}
+#toast{pointer-events:none;position:fixed;z-index:4;bottom:28px;left:50%;transform:translateX(-50%);border-radius:10px;background:#15284b;color:#fff;font-size:.9375rem;padding:12px 20px;box-shadow:0 4px 15px #273a6330;width:max-content;max-width:91vw}
 #toast:empty{display:none}
 #library{max-width:1070px;margin:44px auto}
 #library h1{font-size:1.85rem}
