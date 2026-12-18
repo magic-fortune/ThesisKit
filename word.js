@@ -31,9 +31,9 @@
   const footer = cached => `${xml}<w:ftr xmlns:w="${wp}">${para('Footer', fieldStart('PAGE') + run(cached) + fieldEnd)}</w:ftr>`;
   const numPr = (level, id = 1) => `<w:numPr>${tag('ilvl', level)}${tag('numId', id)}</w:numPr>`;
 
-  // A single multilevel list connects all three native heading styles.
+  // A single multilevel list connects all four native heading styles.
   function numbering() {
-    const levels = ['第%1章', '%1.%2', '%1.%2.%3'].map((label, i) =>
+    const levels = ['第%1章', '%1.%2', '%1.%2.%3', '%1.%2.%3.%4'].map((label, i) =>
       `<w:lvl w:ilvl="${i}">${tag('start', 1)}${tag('numFmt', 'decimal')}${tag('pStyle', 'Heading' + (i + 1))}` +
       `${tag('suff', 'space')}${tag('lvlText', label)}${tag('lvlJc', 'left')}</w:lvl>`).join('');
     return `${xml}<w:numbering xmlns:w="${wp}"><w:abstractNum w:abstractNumId="0">` +
@@ -41,7 +41,7 @@
       '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>';
   }
 
-  function styles(font, size, line, width) {
+  function styles(font, size, line, width, compact) {
     function style(id, name, p, r = '', next = 'BodyText') {
       const normal = id === 'Normal';
       return `<w:style w:type="paragraph" w:styleId="${id}"${normal ? ' w:default="1"' : ''}>` +
@@ -60,30 +60,43 @@
       style('CoverInfo', '封面信息', space(0, 0) + center, props('宋体', 14), 'CoverInfo') +
       style('FrontTitle', '前置页标题', keep + space(180, 460, 300) + center, props('黑体', 18, true)) +
       style('Keywords', '关键词', space(360, 0, line)) +
-      [18, 16, 14].map((pt, i) =>
+      [18, 16, 14, 12].map((pt, i) =>
         style('Heading' + (i + 1), 'heading ' + (i + 1), keep + (i ? '' : '<w:pageBreakBefore/>') +
-          numPr(i) + space(i ? 300 : 180, i ? 140 : 380, 300) + (i ? '' : center) +
+          numPr(i) + space(i ? 200 : 180, i ? 90 : 280, 270) + (i ? '' : center) +
           tag('outlineLvl', i), props('黑体', pt, true))).join('') +
-      [1, 2, 3].map(i => style('TOC' + i, 'toc ' + i, tab + space(i === 1 ? 110 : 0, 0, 300) +
+      [1, 2, 3].map(i => style('TOC' + i, 'toc ' + i, tab + space(i === 1 ? 75 : 0, 0, 265) +
         `<w:ind w:left="${(i - 1) * 480}"/>`, props('宋体', 12, i === 1))).join('') +
-      style('Reference', '文献条目', space(0, 100, line) + '<w:ind w:left="480" w:hanging="480"/>', '', 'Reference') +
+      style('Caption', 'caption', '<w:keepLines/>' + space(compact ? 65 : 120, compact ? 60 : 100) + center, props('宋体', 10.5, true)) +
+      style('Figure', '插图', keep + space(compact ? 40 : 120, 0) + center, '', 'Caption') +
+      style('TableText', '表格正文', (compact ? space(24, 24) : space(75, 75)) + center, props('宋体', 10.5), 'TableText') +
+      style('Equation', '公式', '<w:keepLines/><w:tabs>' +
+        `<w:tab w:val="center" w:pos="${Math.round(width / 2)}"/><w:tab w:val="right" w:pos="${width - 10}"/>` +
+        '</w:tabs>' + space(170, 170), props('宋体', 12)) +
+      style('Reference', '文献条目', '<w:keepLines/><w:tabs><w:tab w:val="left" w:pos="480"/></w:tabs>' +
+        space(0, 120, 320) + '<w:ind w:left="480" w:hanging="480"/>', props('宋体', 11), 'Reference') +
       style('Footer', 'footer', space(0, 0) + center, props('宋体', 10.5), 'Footer') +
       '</w:styles>';
   }
 
-  function image(logo) {
-    const scale = Math.min(95 / logo.width, 26 / logo.height) * 36000;
-    const extent = `cx="${Math.max(1, Math.round(logo.width * scale))}" cy="${Math.max(1, Math.round(logo.height * scale))}"`;
+  function image(logo, width, compact) {
+    const file = logo ? 'logo.png' : 'seats.png';
+    const desc = logo ? '校徽' : globalThis.THESIS_SAMPLE.figureTitle;
+    const key = logo ? 'rLogo' : 'rFigure';
+    const id = logo ? 1 : 2;
+    const dimensions = logo || {width: 2.6, height: 1};
+    const scale = logo ? Math.min(95 / logo.width, 26 / logo.height) * 36000
+      : Math.min(width * 635 * .92, (compact ? 98 : 135) * 36000) / dimensions.width;
+    const extent = `cx="${Math.max(1, Math.round(dimensions.width * scale))}" cy="${Math.max(1, Math.round(dimensions.height * scale))}"`;
     const picture = `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">
-      <wp:extent ${extent}/><wp:docPr id="1" name="校徽" descr="学校标志"/>
+      <wp:extent ${extent}/><wp:docPr id="${id}" name="${escape(desc)}" descr="${escape(desc)}"/>
       <wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>
       <a:graphic><a:graphicData uri="${drawing}/picture"><pic:pic>
-        <pic:nvPicPr><pic:cNvPr id="0" name="logo.png"/><pic:cNvPicPr><a:picLocks noChangeAspect="1"/></pic:cNvPicPr></pic:nvPicPr>
-        <pic:blipFill><a:blip r:embed="rLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
+        <pic:nvPicPr><pic:cNvPr id="${id}" name="${file}"/><pic:cNvPicPr><a:picLocks noChangeAspect="1"/></pic:cNvPicPr></pic:nvPicPr>
+        <pic:blipFill><a:blip r:embed="${key}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
         <pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext ${extent}/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>
       </pic:pic></a:graphicData></a:graphic>
     </wp:inline></w:drawing></w:r>`;
-    return para('CoverInfo', picture, space(mm(4), mm(7)));
+    return logo ? para('CoverInfo', picture, space(mm(4), mm(7))) : para('Figure', picture);
   }
 
   function details(d) {
@@ -126,64 +139,100 @@
       details(d) + para('CoverInfo', run(clean(d.date, '年　月')), space(gap(26, 16), 0) + section);
   }
 
-  const chapters = [
-    ['绪论', [
-      ['研究背景与意义', '说明研究问题出现的背景，以及解决这一问题对理论或实践的意义。'],
-      ['国内外研究现状', '比较已有研究的方法与结论，指出仍待解决的问题。'],
-      ['研究目标与内容', '列出本文要回答的具体问题，并说明各项研究内容如何回应这些问题。']
-    ]],
-    ['研究方法', [
-      ['研究对象', '界定研究范围，说明研究对象的选取依据及资料来源。'],
-      ['研究设计', '说明研究方法、实施步骤与评价标准，交代选择这些方法的理由。']
-    ]],
-    ['结果与讨论', [
-      ['主要结果', '按研究问题依次报告结果。引用图表时，说明读者应关注的趋势或差异。'],
-      ['分析与讨论', '解释主要发现，与相关研究进行比较，并讨论其他可能的解释。']
-    ]],
-    ['结论与展望', [
-      ['研究结论', '逐一回答绪论提出的研究问题，说明哪些证据支持这些结论。'],
-      ['局限与展望', '指出影响结论适用范围的因素，并提出后续可以检验的问题。']
-    ]],
-    ['参考文献', null, para('Reference', run('[1] 作者. 文章题名[J]. 期刊名称, 年, 卷(期): 起止页码.')) +
-      para('Reference', run('[2] 作者. 书名[M]. 出版地: 出版社, 年.'))],
-    ['致谢', null, para('BodyText', run('写明哪些人或机构在研究与写作过程中给予了帮助，并向他们表达谢意。'))]
-  ];
+  const tabRun = '<w:r><w:tab/></w:r>';
+  const field = (code, cached) => fieldStart(code) + run(cached) + fieldEnd;
+  const mark = (id, anchor, value) =>
+    `<w:bookmarkStart w:id="${id}" w:name="${anchor}"/>${value}<w:bookmarkEnd w:id="${id}"/>`;
 
-  function content(frontSection) {
+  // The header rule and two outer rules are the only visible borders.
+  function threeLineTable(rows, width) {
+    const tableWidth = Math.floor(width * 0.94);
+    const widths = [0.17, 0.30, 0.30, 0.23].map(part => Math.round(tableWidth * part));
+    const rule = (edge, size) => `<w:${edge} w:val="single" w:sz="${size}" w:color="000000"/>`;
+    const grid = widths.map(size => `<w:gridCol w:w="${size}"/>`).join('');
+    return `<w:tbl><w:tblPr><w:tblW w:w="${tableWidth}" w:type="dxa"/>${center}` +
+      `<w:tblBorders>${rule('top', 10)}${rule('bottom', 10)}</w:tblBorders>` +
+      `<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${grid}</w:tblGrid>` +
+      rows.map((row, i) => {
+        const header = i === 0;
+        const inner = header ? `<w:tcBorders>${rule('bottom', 5)}</w:tcBorders>` : '';
+        const keep = i < rows.length - 1 ? '<w:keepNext/>' : '';
+        return `<w:tr><w:trPr><w:cantSplit/>${header ? '<w:tblHeader/>' : ''}</w:trPr>` +
+          row.map((cell, j) =>
+            `<w:tc><w:tcPr><w:tcW w:w="${widths[j]}" w:type="dxa"/>${inner}<w:vAlign w:val="center"/></w:tcPr>` +
+            para('TableText', run(String(cell), header ? '<w:b/>' : ''), keep) + '</w:tc>'
+          ).join('') + '</w:tr>';
+      }).join('') + '</w:tbl>';
+  }
+
+  // An editable Office Math fraction sits on the centre tab, the number on the right tab.
+  function equation() {
+    const mathRun = text => `<m:r><m:t>${text}</m:t></m:r>`;
+    const fraction = `<m:f><m:num>${mathRun('n')}</m:num><m:den>${mathRun('N')}</m:den></m:f>`;
+    const formula = `<m:oMath>${mathRun('R=')}${fraction}${mathRun('×100%')}</m:oMath>`;
+    return para('Equation', tabRun + formula + tabRun +
+      mark(1001, 'EqRate', run('（2-') + field('SEQ Equation \\s 1', '1') + run('）')));
+  }
+
+  function content(frontSection, width, compact) {
+    const sample = globalThis.THESIS_SAMPLE;
     const body = text => para('BodyText', run(text));
     const page = '<w:pageBreakBefore/>';
     const subtitles = para('FrontTitle', run('摘　要')) +
-      body('简述研究目的、研究方法、主要结果和结论。用具体发现说明研究贡献，使读者无需阅读全文也能了解研究的核心内容。') +
-      para('Keywords', run('关键词：', '<w:b/>') + run('关键词一；关键词二；关键词三')) +
+      body(sample.abstract) +
+      para('Keywords', run('关键词：', '<w:b/>') + run(sample.keywords)) +
       para('FrontTitle', run('ABSTRACT'), page) +
-      body('State the research question, describe the methods, and summarize the principal findings and their implications. Keep the English abstract consistent with the Chinese abstract.') +
-      para('Keywords', run('Keywords:', '<w:b/>') + run(' keyword one, keyword two, keyword three')) +
+      body(sample.abstractEn) +
+      para('Keywords', run('Keywords:', '<w:b/>') + run(' ' + sample.keywordsEn)) +
       para('FrontTitle', run('目　录'), page);
 
-    // Cache the initial outline for readers that do not refresh fields on open.
-    // The edit hint is part of the cached result, so updating the TOC removes it.
+    function block(text) {
+      switch (text) {
+        case '@figure':
+          return image(null, width, compact) + para('Caption',
+            mark(1002, 'FigRate', run('图3-') + field('SEQ Figure \\s 1', '1')) + run('　' + sample.figureTitle));
+        case '@table':
+          return para('Caption',
+            mark(1003, 'TabSeats', run('表3-') + field('SEQ Table \\s 1', '1')) + run('　' + sample.tableTitle),
+            '<w:keepNext/>') + threeLineTable(sample.rows, width);
+        case '@equation':
+          return equation();
+        case '@references':
+          return sample.references.map((ref, i) =>
+            para('Reference', mark(1100 + i, 'Bib' + (i + 1), run('[' + (i + 1) + ']')) +
+              tabRun + run(ref))).join('');
+        default: {
+          const refs = {'图3-1': 'FigRate', '表3-1': 'TabSeats', '（2-1）': 'EqRate'};
+          const runs = text.split(/(\[\d+\]|图3-1|表3-1|（2-1）)/g).map(part => {
+            if (!part) return '';
+            const cite = /^\[(\d+)\]$/.exec(part);
+            if (cite) return `<w:hyperlink w:anchor="Bib${cite[1]}">` +
+              run(part, tag('vertAlign', 'superscript')) + '</w:hyperlink>';
+            return refs[part] ? field('REF ' + refs[part] + ' \\h', part) : run(part);
+          }).join('');
+          return para('BodyText', runs);
+        }
+      }
+    }
+
+    // Cache a clickable outline for viewers that do not refresh Word fields.
     const contents = [];
     let text = '';
-    function heading(level, title, prefix, pageNumber, unnumbered) {
-      const id = contents.length + 1;
-      const anchor = '_TocThesis' + id;
-      const link = `<w:hyperlink w:anchor="${anchor}">${run(prefix + title)}<w:r><w:tab/></w:r>${run(String(pageNumber))}</w:hyperlink>`;
-      contents.push(para('TOC' + level, (id === 1 ? fieldStart('TOC \\o "1-3" \\h \\z \\u') : '') + link));
-      const mark = `<w:bookmarkStart w:id="${id}" w:name="${anchor}"/>${run(title)}<w:bookmarkEnd w:id="${id}"/>`;
-      const opts = (id === 1 ? tag('pageBreakBefore', 0) : '') + (unnumbered ? numPr(0, 0) : '');
-      text += para('Heading' + level, mark, opts);
-    }
-    chapters.forEach(([title, sections, end], i) => {
-      heading(1, title, sections ? `第${i + 1}章 ` : '', i + 1, !sections);
-      if (sections) sections.forEach(([name, prompt], j) => {
-        heading(2, name, `${i + 1}.${j + 1} `, i + 1, false);
-        text += body(prompt);
-      });
-      else text += end;
+    sample.contents.forEach(({level, title, number, page, blocks}, i) => {
+      const anchor = '_TocThesis' + (i + 1);
+      if (level <= 3) {
+        const label = (number ? number + ' ' : '') + title;
+        const link = `<w:hyperlink w:anchor="${anchor}">${run(label)}${tabRun}` +
+          field('PAGEREF ' + anchor + ' \\h', String(page)) + '</w:hyperlink>';
+        contents.push(para('TOC' + level, (!i ? fieldStart('TOC \\o "1-3" \\h \\z \\u') : '') + link));
+      }
+      const opts = (!i ? tag('pageBreakBefore', 0) : '') + (!number ? numPr(0, 0) : '');
+      text += para('Heading' + level, mark(i + 1, anchor, run(title)), opts);
+      text += blocks.map(block).join('');
     });
     const hint = run('定稿时，右击目录，选择“更新域”并更新整个目录。', '<w:color w:val="606060"/><w:sz w:val="20"/>');
     // Keep the section break outside the editable TOC result.
-    return subtitles + contents.join('') + para('Normal', hint + fieldEnd, space(260, 0)) +
+    return subtitles + contents.join('') + para('Normal', hint + fieldEnd, space(220, 0)) +
       para('Normal', '', '<w:spacing w:line="20" w:lineRule="exact"/>' + frontSection) + text;
   }
 
@@ -200,6 +249,8 @@
     const margin = (key, fallback = 25) => mm(Math.min(40, Math.max(10, +d.margins?.[key] || fallback)));
     const left = margin('left', 30), right = margin('right'), top = margin('top'), bottom = margin('bottom');
     const width = mm(210) - left - right;
+    // Wide margins combined with large text can push the last sentence past the figure.
+    const compact = size * line >= 24 * 240 && (width < mm(155) || top + bottom > mm(50));
     function section(id, format) {
       return '<w:sectPr>' + (id ? `<w:footerReference w:type="default" r:id="${id}"/>` : '') +
         `<w:type w:val="nextPage"/><w:pgSz w:w="${mm(210)}" w:h="${mm(297)}"/>` +
@@ -208,8 +259,8 @@
         (format ? `<w:pgNumType w:fmt="${format}" w:start="1"/>` : '') + '</w:sectPr>';
     }
     const document = `${xml}<w:document xmlns:w="${wp}" xmlns:r="${rel}" xmlns:wp="${drawing}/wordprocessingDrawing" ` +
-      `xmlns:a="${drawing}/main" xmlns:pic="${drawing}/picture"><w:body>` +
-      cover(d, logo, width, top + bottom, section()) + content(section('rFront', 'upperRoman')) +
+      `xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:a="${drawing}/main" xmlns:pic="${drawing}/picture"><w:body>` +
+      cover(d, logo, width, top + bottom, section()) + content(section('rFront', 'upperRoman'), width, compact) +
       section('rMain', 'decimal') + '</w:body></w:document>';
     const parts = {
       document: asTemplate ? 'template.main' : 'document.main',
@@ -217,22 +268,24 @@
       footer1: 'footer', footer2: 'footer'
     };
     const links = [['rStyles', 'styles', 'styles.xml'], ['rSettings', 'settings', 'settings.xml'],
-      ['rNums', 'numbering', 'numbering.xml'], ['rFront', 'footer', 'footer1.xml'], ['rMain', 'footer', 'footer2.xml']];
+      ['rNums', 'numbering', 'numbering.xml'], ['rFront', 'footer', 'footer1.xml'], ['rMain', 'footer', 'footer2.xml'],
+      ['rFigure', 'image', 'media/seats.png']];
     if (logo) links.push(['rLogo', 'image', 'media/logo.png']);
     const files = {
       '[Content_Types].xml': `${xml}<Types xmlns="${pkg}/content-types">` +
         '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
         '<Default Extension="xml" ContentType="application/xml"/>' +
-        (logo ? '<Default Extension="png" ContentType="image/png"/>' : '') +
+        '<Default Extension="png" ContentType="image/png"/>' +
         Object.entries(parts).map(([name, type]) =>
           `<Override PartName="/word/${name}.xml" ContentType="${mime}${type}+xml"/>`).join('') + '</Types>',
       '_rels/.rels': relationships([['rMain', 'officeDocument', 'word/document.xml']]),
       'word/_rels/document.xml.rels': relationships(links),
       'word/document.xml': document,
-      'word/styles.xml': styles(font, size, line, width),
+      'word/styles.xml': styles(font, size, line, width, compact),
       'word/numbering.xml': numbering(),
       'word/settings.xml': `${xml}<w:settings xmlns:w="${wp}"><w:updateFields w:val="true"/>` +
         '<w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>',
+      'word/media/seats.png': globalThis.THESIS_SAMPLE.png,
       'word/footer1.xml': footer('I'),
       'word/footer2.xml': footer('1')
     };

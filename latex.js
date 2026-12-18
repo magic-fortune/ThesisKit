@@ -17,6 +17,78 @@
     ) : escape(text);
   }
 
+  // The downloadable formats and preview share one annotated example.
+  function chapters(sample) {
+    const tex = String.raw;
+    const plain = text => escapeText(text, '');
+    function paragraph(text) {
+      return plain(text).replace(/\[(\d+)\]|图3-1|表3-1|式（2-1）|\b[nN]\b/g, (mark, id) => {
+        if (id) return tex`\cite{ref${id}}`;
+        if (mark === 'n' || mark === 'N') return tex`\(${mark}\)`;
+        if (mark === '图3-1') return tex`图~\ref{fig:occupancy}`;
+        if (mark === '表3-1') return tex`表~\ref{tab:occupancy}`;
+        return tex`式~\eqref{eq:occupancy}`;
+      });
+    }
+    const [head, ...rows] = sample.rows;
+    const row = cells => cells.map(plain).join(' & ') + tex` \\`;
+    const reference = (text, i) => {
+      const entry = plain(text).replace(/DOI: (10\.[\d.]+\/[\d\w./-]+)\.$/,
+        (_, doi) => tex`DOI: \href{https://doi.org/${doi}}{${doi}}.`);
+      return tex`\bibitem{ref${i + 1}} ${entry}`;
+    };
+    const examples = {
+      '@table': tex`% 表题置于表格上方。单位写在列名中，正文使用 \ref{tab:occupancy} 引用。
+\begin{table}[!htbp]
+  \centering
+  \caption{${plain(sample.tableTitle)}}
+  \label{tab:occupancy}
+  \small
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabular*}{.86\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+    \toprule
+    ${row(head)}
+    \midrule
+    ${rows.map(row).join('\n    ')}
+    \bottomrule
+  \end{tabular*}
+\end{table}`,
+      '@figure': tex`% 替换 figures/occupancy.png 即可换图。图题置于图下。
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.86\linewidth]{figures/occupancy.png}
+  \caption{${plain(sample.figureTitle)}}
+  \label{fig:occupancy}
+\end{figure}`,
+      '@equation': tex`\begin{equation}
+  R = \frac{n}{N} \times 100\%
+  \label{eq:occupancy}
+\end{equation}`,
+      '@references': tex`% 按文献在正文中的首次引用顺序排列。请换成实际阅读并引用的文献。
+\begin{thebibliography}{99}
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+\raggedright
+${sample.references.map(reference).join('\n\n')}
+\end{thebibliography}`
+    };
+    const sections = ['chapter', 'section', 'subsection', 'subsubsection'];
+    const names = ['01-introduction', '02-methods', '03-results', '04-conclusion',
+      'references', 'acknowledgements', 'appendix'];
+    const files = {};
+    let index = -1;
+    for (const { level, title, blocks } of sample.contents) {
+      if (level === 1) index++;
+      const path = 'chapters/' + names[index] + '.tex';
+      // thebibliography supplies its own heading.
+      const heading = blocks.includes('@references') ? '' :
+        '\\' + sections[level - 1] + '{' + plain(title) + '}\n';
+      const parts = blocks.map(block => examples[block] ?? paragraph(block));
+      files[path] = (files[path] || '') + heading + parts.join('\n\n') + '\n\n';
+    }
+    return files;
+  }
+
   function makeLatex(d = {}) {
     const tex = String.raw;
     const {top = 25, bottom = 25, left = 30, right = 25} = d.margins || {};
@@ -27,12 +99,15 @@
     const line = [1.25, 1.5, 2].includes(+d.line) ? +d.line : 1.5;
     const logo = d.logo?.bytes?.length ? d.logo.bytes : null;
 
+    const sample = globalThis.THESIS_SAMPLE;
     const files = {
       'main.tex': tex`% !TeX program = xelatex
 % UTF-8 | 在本目录连续执行两次 xelatex main.tex
 \documentclass[UTF8,a4paper,oneside,openany,fontset=fandol,zihao=-4,linespread=1]{ctexbook}
 \usepackage[top=${mm(top)}mm,bottom=${mm(bottom)}mm,left=${mm(left)}mm,right=${mm(right)}mm,footskip=10mm]{geometry}
-\usepackage{graphicx,adjustbox,amsmath,lmodern,booktabs}
+\usepackage{graphicx,adjustbox,amsmath,lmodern,booktabs,caption}
+\captionsetup{font=small,labelsep=quad}
+\captionsetup[table]{position=top}
 \usepackage[unicode,hidelinks]{hyperref}
 
 % 封面信息。特殊字符需要按 LaTeX 语法转义，如 \&、\% 和 \_。
@@ -57,9 +132,21 @@
     format = \raggedright\heiti\bfseries\fontsize{15bp}{22bp}\selectfont,
     beforeskip = 6mm, afterskip = 3mm
   },
-  subsection/format = \raggedright\heiti\bfseries\fontsize{14bp}{20bp}\selectfont
+  subsection = {
+    format = \raggedright\heiti\bfseries\fontsize{14bp}{20bp}\selectfont,
+    beforeskip = 5mm, afterskip = 3mm
+  },
+  subsubsection = {
+    format = \raggedright\heiti\bfseries\fontsize{12bp}{18bp}\selectfont,
+    beforeskip = 4mm, afterskip = 2mm
+  }
 }
-\setcounter{tocdepth}{1}
+% 正文编号到四级标题，目录列至三级标题。将 tocdepth 改成 3 可显示第四级。
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\renewcommand{\thefigure}{\arabic{chapter}-\arabic{figure}}
+\renewcommand{\thetable}{\arabic{chapter}-\arabic{table}}
+\renewcommand{\theequation}{\arabic{chapter}-\arabic{equation}}
 \pagestyle{plain}
 \raggedbottom
 
@@ -115,83 +202,24 @@
 
 \backmatter
 \input{chapters/references}
-\chapter{致谢}
-在此感谢为研究设计、资料收集和论文修改提供帮助的个人与机构，具体说明各自的贡献。
+\input{chapters/acknowledgements}
+\input{chapters/appendix}
 \end{document}
 `,
-      'chapters/abstract.tex': tex`\chapter{摘要}
-用一两句话界定研究对象和问题，说明这一问题为何值得研究。随后交代所用材料、方法和比较条件，使读者能够判断结论的适用范围。
-
-概括主要发现，尽量给出关键数据或具体证据。最后说明这些发现如何回答研究问题，并指出结论的限制。
+      'chapters/abstract.tex': tex`\chapter*{摘要}
+${escapeText(sample.abstract, '')}
 
 \medskip
-\noindent{\heiti\bfseries 关键词}\quad 关键词一；关键词二；关键词三
+\noindent{\heiti\bfseries 关键词}\quad ${escapeText(sample.keywords, '')}
 
-\chapter{ABSTRACT}
-State the research question and explain why it matters. Describe the materials, methods, and conditions of the study.
-
-Report the main findings with specific evidence. Explain how the findings answer the question and identify the limits of the conclusions. Keep the figures and terminology consistent with the Chinese abstract.
+\chapter*{ABSTRACT}
+${escapeText(sample.abstractEn, '')}
 
 \medskip
-\noindent\textbf{Keywords}\quad keyword one, keyword two, keyword three
+\noindent\textbf{Keywords}\quad ${escapeText(sample.keywordsEn, '')}
 `,
-      'chapters/01-introduction.tex': tex`\chapter{绪论}
-\section{研究背景与意义}
-从一个具体问题引出研究背景，界定关键概念。说明该问题影响哪些人或哪些实践，以及解决它的价值。
-
-\section{国内外研究现状}
-按研究主题梳理已有工作，比较不同研究采用的证据和方法。引用他人成果时标明出处，例如文献~\cite{book,article}。指出现有证据尚未解决的问题。
-
-\section{研究目标与内容}
-提出本文要回答的核心问题，说明研究范围及各章与研究目标之间的关系。
-`,
-      'chapters/02-methods.tex': tex`\chapter{研究方法}
-\section{研究对象}
-交代资料或样本的来源、时间范围和筛选标准。若使用了公开数据集，请注明版本和引用来源。
-
-\section{研究设计}
-依次说明研究步骤、比较条件与评价指标。以下以样本均值为公式排版示例，使用时请替换为实际的分析方法。
-\begin{equation}
-  \bar{x}=\frac{1}{n}\sum_{i=1}^{n} x_i
-  \label{eq:mean}
-\end{equation}
-式~\eqref{eq:mean} 中，$n$ 为样本数量，$x_i$ 为第 $i$ 个观测值。
-`,
-      'chapters/03-results.tex': tex`\chapter{结果与讨论}
-\section{主要结果}
-按研究问题依次呈现结果。表~\ref{tab:comparison} 给出了比较两组观测结果的示例，填写时请注明计量单位和样本量。
-
-\begin{table}[htbp]
-  \centering
-  \caption{两组观测结果比较}
-  \label{tab:comparison}
-  \begin{tabular*}{.84\linewidth}{@{\extracolsep{\fill}}lccc@{}}
-    \toprule
-    组别 & 样本量 & 均值 & 标准差 \\
-    \midrule
-    第一组 & 待填 & 待填 & 待填 \\
-    第二组 & 待填 & 待填 & 待填 \\
-    \bottomrule
-  \end{tabular*}
-\end{table}
-
-\section{分析与讨论}
-解释关键差异，讨论可能的原因和其他解释。将本文结果与已有研究比较，说明条件变化对结论的影响。
-`,
-      'chapters/04-conclusion.tex': tex`\chapter{结论与展望}
-\section{研究结论}
-逐一回应绪论中的研究问题。用正文已经呈现的证据概括主要发现，说明研究结果可以应用的条件。
-
-\section{局限与展望}
-指出样本、方法或研究条件带来的局限，并提出下一步可以验证的具体问题。
-`,
-      'chapters/references.tex': tex`% 下列条目仅演示著录格式。请替换为实际引用的文献，并同步修改正文中的引用键。
-\begin{thebibliography}{99}
-\addcontentsline{toc}{chapter}{\bibname}
-\bibitem{book} 作者姓名. 图书题名[M]. 出版地：出版社，出版年.
-\bibitem{article} 作者姓名. 论文题名[J]. 刊名，出版年，卷号（期号）：起止页码.
-\end{thebibliography}
-`,
+      ...chapters(sample),
+      'figures/occupancy.png': sample.png,
       'README.md': tex`# 学位论文 LaTeX 模板
 
 ## 生成 PDF
@@ -206,8 +234,11 @@ Report the main findings with specific evidence. Explain how the findings answer
 ## 编辑论文
 
 - 在 main.tex 顶部修改封面信息、页边距和正文样式。${logo ? '替换根目录的 logo.png 即可更新校徽，图片会按原比例缩放。' : '封面未插入校徽。若需添加，请在根目录放置 logo.png，将空的校徽分区改为下方命令。'}
-- 在 chapters/abstract.tex 中填写中英文摘要和关键词。四个带序号的文件对应正文四章。致谢位于 main.tex 末尾。
-- 在 chapters/references.tex 中替换参考文献，在正文用 \cite{book} 等命令引用对应条目。当前示例可直接用 XeLaTeX 编译，无需另行运行文献管理工具。
+- 在 chapters/abstract.tex 中填写中英文摘要和关键词。四个带序号的文件对应正文四章，致谢和附录分别在 chapters/acknowledgements.tex 与 chapters/appendix.tex 中。
+- 依次使用 \chapter、\section、\subsection 和 \subsubsection 创建一至四级标题。标题自动编号，目录默认收录前三层。
+- 在 chapters/02-methods.tex 修改公式。在 chapters/03-results.tex 修改三线表，替换 figures/occupancy.png 可更新示例图。
+- 为每张新图表和公式指定唯一的 \label。正文用 \ref{fig:occupancy}、\ref{tab:occupancy} 和 \eqref{eq:occupancy} 引用。
+- 在 chapters/references.tex 中替换参考文献，在正文用 \cite{ref1} 等命令引用对应条目。当前示例可直接用 XeLaTeX 编译，无需另行运行文献管理工具。
 - 本模板采用 A4 单面排版，正文使用 Fandol ${font}，字号 ${size} 磅，基线间距为字号的 ${line} 倍。个别生僻字若缺字，请换用包含这些字形的中文字体。
 ${logo ? '' : tex`
     \CoverSlot{.15}{\includegraphics[width=95mm,height=26mm,keepaspectratio]{logo.png}}
@@ -220,5 +251,8 @@ ${logo ? '' : tex`
   }
 
   globalThis.makeLatex = makeLatex;
-  if (typeof module !== 'undefined' && module.exports) module.exports = makeLatex;
+  if (typeof module !== 'undefined' && module.exports) {
+    if (!globalThis.THESIS_SAMPLE) require('./sample.js');
+    module.exports = makeLatex;
+  }
 })();
