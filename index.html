@@ -7,14 +7,14 @@
 <meta name="description" content="在浏览器中输入校名、上传校徽，免费生成 Word 和 LaTeX 毕业论文模板。也可以找到学校官网与 GitHub 上的已有模板。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ThesisKit · 毕业论文模板生成器</title>
-<link rel="icon" href="./favicon.svg?v=2" type="image/svg+xml">
-<link rel="stylesheet" href="./styles.css?v=2">
-<script defer src="./sample.js?v=2"></script>
-<script defer src="./word.js?v=2"></script>
-<script defer src="./latex.js?v=2"></script>
-<script defer src="./zip.js?v=2"></script>
-<script defer src="./catalog.js?v=2"></script>
-<script defer src="./app.js?v=2"></script>
+<link rel="icon" href="./favicon.svg?v=3" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css?v=3">
+<script defer src="./sample.js?v=3"></script>
+<script defer src="./word.js?v=3"></script>
+<script defer src="./latex.js?v=3"></script>
+<script defer src="./zip.js?v=3"></script>
+<script defer src="./catalog.js?v=3"></script>
+<script defer src="./app.js?v=3"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -41,62 +41,88 @@
 <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m3 21 1.5-6L17 2.5q1-1 2 0L21.5 5q1 1 0 2L9 19.5 3 21zM14 6l4 4M4.5 15 9 19.5M14 21h7"/></symbol>
 <symbol id="i-fit" viewBox="0 0 24 24"><path d="M10 4a6 6 0 1 0 .01 0M14.4 14.4 21 21M7.6 10h4.8M10 7.6v4.8"/></symbol>
 <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M9 19h6"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+<symbol id="i-class" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM5.5 11v6c4.5 3 8.5 3 13 0v-6M22 9v7"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M4 12h16M11 5l-7 7 7 7"/></symbol>
+<symbol id="i-cover" viewBox="0 0 24 24"><path d="M6 3h10l4 4v13q0 1-1 1H5q-1 0-1-1V4q0-1 2-1zm8 0v6h6M8 12h8M8 16h6"/></symbol>
+<symbol id="i-type" viewBox="0 0 24 24"><path d="M3 20 10 4h1l7 16M6 14h9M16 10h6M19 10v10"/></symbol>
+<symbol id="i-folder" viewBox="0 0 64 56">
+<defs>
+<linearGradient id="back" x2="1" y2="1"><stop stop-color="#92b9ff"/><stop offset="1" stop-color="#346bf5"/></linearGradient>
+<linearGradient id="front" x1=".2" y1=".2" x2=".9" y2="1"><stop stop-color="#6ba6ff"/><stop offset=".72" stop-color="#386ef4"/><stop offset="1" stop-color="#2d59df"/></linearGradient>
+</defs>
+<g stroke="none"><path d="M3 11a4 4 0 0 1 4-4h13c4 0 5 5 9 5h23a4 4 0 0 1 4 4v29c0 3-2 5-5 5H8a5 5 0 0 1-5-5Z" fill="url(#back)"/>
+<g transform="rotate(-10 36 29)"><rect x="15" y="6" width="34" height="39" rx="3" fill="#edf4ff"/><rect x="20" y="10" width="17" height="2" rx="1" fill="#a2bfff"/></g>
+<g transform="rotate(8 33 29)"><rect x="20" y="5" width="33" height="36" rx="3" fill="white"/><path d="M25 11h18M25 16h22" stroke="#b1c9fd" stroke-width="2"/></g>
+<path d="M3 46 8 24c.5-2.5 2-4 5-4h44c3 0 4.5 2 4 5l-5 21q-1 4-6 4H8q-5 0-5-4" fill="url(#front)"/>
+<path d="M32 42V28m-6 6 6-6 5 6" transform="skewX(-9) translate(6)" stroke="white" stroke-width="3"/></g>
+</symbol>
 </svg>
-<header><div class="wrap header">
-<a class="brand" href="#generate"><img width="39" height="38" src="./favicon.svg?v=2" alt="">ThesisKit</a>
+<header><div class="header">
+<a class="brand" href="#generate"><img width="37" height="37" src="./favicon.svg?v=3" alt="">ThesisKit</a>
 <nav aria-label="主导航">
-<a href="#generate" id="generateTab" aria-current="page">生成模板</a>
+<a href="#generate" id="generateTab" aria-current="page">模板生成器</a>
 <a href="#library" id="libraryTab">高校模板库<span id="badge"></span></a>
 </nav>
 <div class="row tools">
+<a href="./example.pdf?v=3" target="_blank" rel="noopener" title="打开完整的 11 页示例论文" class="sample-pdf"><svg><use href="#i-file"/></svg>论文样稿</a>
 <button id="help" class="quiet"><svg><use href="#i-help"/></svg>使用指南</button>
-<a href="https://github.com/magic-fortune/ThesisKit" class="gh" aria-label="GitHub 仓库" title="GitHub 仓库" target="_blank" rel="noopener noreferrer"><svg><use href="#i-github"/></svg><span>GitHub</span></a>
+<a href="https://github.com/magic-fortune/ThesisKit" class="gh" aria-label="GitHub 仓库" title="GitHub 仓库" target="_blank" rel="noopener noreferrer"><svg><use href="#i-github"/></svg><span>GitHub</span><svg><use href="#i-chevron"/></svg></a>
 </div>
 </div></header>
 <main>
 <noscript>请开启浏览器的 JavaScript，以便在本机生成论文模板。</noscript>
-<section class="hero"><div class="wrap hero-inner"><div class="campus"><img class="ridge" src="./campus.webp?v=2" alt=""><img class="tower" src="./campus.webp?v=2" alt="" fetchpriority="high"></div>
-<div class="hero-copy"><h1 id="headline">毕业论文模板生成器</h1><p id="subtitle">填入校名，上传校徽，定制你的 Word 与 LaTeX 论文模板。</p></div>
-</div></section>
-<div class="wrap content">
 <div id="generator">
-<form id="editor" class="panel" autocomplete="off" novalidate>
-<div class="row between section-title"><h2><svg><use href="#i-pencil"/></svg>论文信息</h2><button type="button" id="resetButton" class="quiet"><svg><use href="#i-reset"/></svg>重置</button></div>
-<div class="identity"><div class="field school-field">
-<div class="row between"><label for="school">学校名称 <b aria-hidden="true">*</b></label><button type="button" class="link" id="findMine" title="去模板库查找学校发布的版本">查找模板</button></div>
-<div class="with-icon"><svg><use href="#i-school"/></svg><input id="school" name="school" maxlength="28" placeholder="输入校名或简称" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false" role="combobox" required aria-describedby="schoolError"></div>
+<form id="editor" autocomplete="off" novalidate>
+<div class="intro"><button class="jump" type="button" id="mobilePreview"><svg><use href="#i-eye"/></svg>预览论文 <svg><use href="#i-down"/></svg></button><h1>毕业论文<span>模板生成器<svg aria-hidden="true" viewBox="0 0 185 14" preserveAspectRatio="none"><path d="M2 12Q81-3 181 5Q140 3 111 10" fill="none" stroke="#3464fa" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h1>
+<p>定制专属论文模板，一键导出 Word 或 LaTeX</p></div>
+<div class="form-tools">
+<div role="tablist" aria-label="定制论文模板" id="editorTabs">
+<button type="button" data-tab="basic" id="basicTab" role="tab" aria-controls="basic" aria-selected="true"><svg><use href="#i-cover"/></svg>论文信息</button>
+<button type="button" data-tab="personal" id="personalTab" role="tab" aria-controls="personal" aria-selected="false" tabindex="-1"><svg><use href="#i-user"/></svg>作者信息</button>
+<button type="button" data-tab="format" id="formatTab" role="tab" aria-controls="format" aria-selected="false" tabindex="-1"><svg><use href="#i-settings"/></svg>排版设置</button>
+</div>
+<button type="button" id="resetButton" class="quiet" aria-label="重置模板" title="重置模板"><svg><use href="#i-reset"/></svg></button>
+</div>
+<div class="input-pages">
+<section id="basic" aria-labelledby="basicTab" role="tabpanel">
+<div class="field school-field">
+<div class="row between"><label for="school">学校名称 <b aria-hidden="true">*</b></label><button type="button" class="link" id="findMine" title="去模板库查找学校发布的版本">查找本校模板<svg><use href="#i-chevron"/></svg></button></div>
+<div class="with-icon"><svg><use href="#i-school"/></svg><input id="school" name="school" maxlength="28" placeholder="输入学校名称或简称，如桂电" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false" role="combobox" required aria-describedby="schoolError"></div>
 <div class="suggestions" id="suggestions" role="listbox" aria-label="匹配的高校" hidden></div>
 <div role="alert" class="error" id="schoolError"></div>
 </div>
 <div class="field">
 <label for="kind">论文类型</label>
-<select id="kind" name="kind"><option>本科毕业设计（论文）</option><option>本科毕业论文</option><option>硕士学位论文</option><option>博士学位论文</option></select>
+<div class="with-icon"><svg><use href="#i-class"/></svg><select id="kind" name="kind"><option>本科毕业设计（论文）</option><option>本科毕业论文</option><option>硕士学位论文</option><option>博士学位论文</option></select>
 </div></div>
 <div class="field">
-<label for="logo">学校校徽 <span>选填</span></label>
+<label for="title">论文题目 <span>（选填）</span></label>
+<div class="with-icon"><svg><use href="#i-pencil"/></svg><input id="title" name="title" placeholder="输入论文题目，也可下载后填写" maxlength="60"></div>
+</div>
+<div class="field">
+<label for="logo">学校校徽 <span>（选填）</span></label>
 <input id="logo" type="file" accept="image/png,image/jpeg,image/webp" hidden>
 <div class="upload-wrap">
 <button type="button" id="drop">
-<svg id="up"><use href="#i-upload"/></svg>
+<svg id="up"><use href="#i-folder"/></svg>
 <img id="thumb" alt="" hidden>
-<span><span id="prompt"><strong>点击上传</strong> 或拖入校徽图片</span><small id="fileTip">PNG / JPG / WebP，最大 5 MB</small></span>
+<span><span id="prompt"><strong>点击上传</strong> 或拖拽校徽到这里</span><small id="fileTip">PNG / JPG / WebP，最大 5 MB</small></span>
 </button>
 <button type="button" class="icon" hidden id="remove" aria-label="删除校徽" title="删除校徽"><svg><use href="#i-close"/></svg></button>
 </div>
 <div role="alert" class="error" id="fileError"></div>
 </div>
-<div class="field">
-<label for="title">论文题目 <span>选填</span></label>
-<input id="title" name="title" placeholder="输入论文题目，也可下载后填写" maxlength="60">
-</div>
-<div class="options">
-<details id="personal"><summary><svg><use href="#i-user"/></svg>作者与院系<small id="detailState">姓名、学号、导师等</small><svg class="fold"><use href="#i-down"/></svg></summary>
+</section>
+<section id="personal" hidden aria-labelledby="personalTab" role="tabpanel">
 <div class="grid2">
 <label>学院<input name="college" placeholder="学院名称" maxlength="24"></label><label>专业<input name="major" placeholder="专业名称" maxlength="24"></label>
 <label>姓名<input name="author" placeholder="学生姓名" maxlength="18"></label><label>学号<input name="studentId" placeholder="学生学号" maxlength="18"></label>
 <label>指导教师<input name="advisor" placeholder="教师姓名" maxlength="18"></label><label>提交日期<input name="date" placeholder="如 2026 年 6 月" maxlength="15"></label>
-</div></details>
-<details id="format"><summary><svg><use href="#i-settings"/></svg>排版设置<small id="styleState">宋体 · 小四 · 1.5 倍行距</small><svg class="fold"><use href="#i-down"/></svg></summary>
+</div>
+<p class="tip"><svg><use href="#i-eye"/></svg>所有信息均为选填，也可以下载后直接在封面填写。</p>
+</section>
+<section id="format" hidden aria-labelledby="formatTab" role="tabpanel">
 <div class="grid3">
 <label>字体<select name="font"><option>宋体</option><option>黑体</option><option>楷体</option></select></label>
 <label>字号<select name="size"><option value="12">小四</option><option value="10.5">五号</option><option value="14">四号</option></select></label>
@@ -105,7 +131,9 @@
 <fieldset><legend>页边距 <span>15–35 mm</span></legend><div class="grid4">
 <label>上<input name="top" type="number" value="25" min="15" max="35" required></label><label>下<input name="bottom" type="number" value="25" min="15" max="35" required></label>
 <label>左<input name="left" type="number" value="30" min="15" max="35" required></label><label>右<input name="right" type="number" value="25" min="15" max="35" required></label></div></fieldset>
-</details>
+<div class="style-sample"><small id="styleState"></small>
+<p id="styleLine">第 1 章　绪论</p><div id="fontLine">图书馆是高校重要的公共学习空间。本文以座位利用率为例，展示论文的排版效果。</div></div>
+</section>
 </div>
 <div class="actions">
 <div class="split">
@@ -115,27 +143,23 @@
 </div>
 <button type="submit" class="outline" value="latex"><svg><use href="#i-tex"/></svg>下载 LaTeX</button>
 </div>
-<p class="privacy"><svg><use href="#i-shield"/></svg>本地生成，校徽与个人信息不会上传</p>
+<p class="privacy"><svg><use href="#i-shield"/></svg>文件在本地生成，个人信息不会上传</p>
 </form>
-<section class="panel preview" id="preview" aria-label="模板预览">
-<div class="toolbar">
-<h2><svg><use href="#i-book"/></svg>实时预览</h2>
-<div class="row paper-actions"><a href="./example.pdf?v=2" target="_blank" rel="noopener" title="打开完整的 11 页示例论文" class="sample-pdf">样稿 PDF ↗</a><span class="paper-size">A4</span>
-<button id="expand" class="icon" aria-label="放大预览" title="放大预览"><svg><use href="#i-zoom"/></svg></button></div>
-</div>
+<section class="preview" id="preview" aria-label="模板预览">
+<img class="desk-photo" alt="" src="./desk.webp?v=3" fetchpriority="high">
 <div class="desk">
 <div id="pageTabs" aria-label="选择预览页面" role="group">
-<button data-page="cover" aria-pressed="true"><span class="mini m-cover"><i></i><b></b><em></em></span>封面</button>
-<button data-page="abstract" aria-pressed="false"><span class="mini m-abstract"><b></b><em></em><i></i></span>摘要</button>
-<button data-page="toc" aria-pressed="false"><span class="mini m-toc"><b></b><em></em></span>目录</button>
-<button data-page="body" aria-pressed="false"><span class="mini m-body"><b></b><em></em><i></i></span>正文</button>
-<button data-page="figures" aria-pressed="false"><span class="mini m-figures"><b></b><em></em><i></i></span>图表</button>
-<button data-page="references" aria-pressed="false"><span class="mini m-refs"><b></b><em></em></span>文献</button>
+<button data-page="cover" aria-pressed="true">封面</button>
+<button data-page="abstract" aria-pressed="false">摘要</button>
+<button data-page="toc" aria-pressed="false">目录</button>
+<button data-page="body" aria-pressed="false">正文</button>
+<button data-page="figures" aria-pressed="false">图表</button>
+<button data-page="references" aria-pressed="false">文献</button>
 </div>
-<div class="stage">
-<div id="paper">
+<div class="stage" id="stage">
+<div class="sheets"><div id="paper">
 <div id="cover">
-<div id="seal"><img id="sealImg" src="./school.svg?v=2" alt=""></div>
+<div id="seal"><img id="sealImg" src="./school.svg?v=3" alt=""></div>
 <div id="schoolName">明远大学</div>
 <div id="kindName">本科毕业设计（论文）</div>
 <div id="topic">高校图书馆座位利用率研究</div>
@@ -154,19 +178,32 @@
 </div>
 </div>
 </div>
+</div>
 <div class="turn">
+<div class="magnify">
+<button id="smaller" class="icon" type="button" aria-label="缩小页面" title="缩小页面"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button id="scale" type="button" aria-label="恢复初始缩放" title="恢复初始缩放">100%</button>
+<button id="larger" class="icon" type="button" aria-label="放大页面" title="放大页面"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+</div>
+<div class="row pager-bar">
 <button class="icon" id="previousPage" aria-label="上一页"><svg><use href="#i-down"/></svg></button>
 <select id="turnTo" aria-label="跳转预览页"></select>
 <button class="icon" id="nextPage" aria-label="下一页"><svg><use href="#i-down"/></svg></button>
 </div>
+<button id="expand" class="icon" aria-label="放大预览" title="放大预览"><svg><use href="#i-zoom"/></svg></button>
+</div>
 </section>
 </div>
+<button class="jump" id="backToForm" type="button"><svg><use href="#i-back"/></svg>返回编辑</button>
 <section id="library" hidden>
-<div class="finder panel">
+<div class="lib-hero"><img src="./volumes.webp?v=3" class="volumes" alt="" loading="lazy">
+<div class="wrap lib-inner"><h1>高校论文模板库</h1><p id="librarySubtitle"></p>
 <form id="searchForm" class="row">
-<div class="with-icon"><svg><use href="#i-search"/></svg><input id="query" type="search" maxlength="50" placeholder="输入学校名称、简称或英文缩写，如桂电、GUET" aria-label="搜索学校或模板"></div>
+<div class="with-icon"><svg><use href="#i-search"/></svg><input id="query" type="search" maxlength="50" placeholder="搜索校名、简称或缩写" aria-label="搜索学校或模板"></div>
 <button class="primary" type="submit"><svg><use href="#i-github"/></svg>搜索 GitHub</button>
 </form>
+</div></div>
+<div class="wrap library-body">
 <div class="filters">
 <label><span>地区</span><select id="provinceFilter"><option value="">全部地区</option></select></label>
 <label><span>学位</span><select id="degreeFilter"><option value="">全部层次</option><option>本科</option><option>研究生</option></select></label>
@@ -174,7 +211,6 @@
 <label><span>来源</span><select id="sourceFilter"><option value="">全部来源</option><option>学校官网</option><option>GitHub</option></select></label>
 <button id="starFilter" aria-pressed="false"><svg><use href="#i-bookmark"/></svg>我的收藏<span id="starCount">0</span></button>
 <button class="quiet" id="clearFilters"><svg><use href="#i-reset"/></svg>重置</button>
-</div>
 </div>
 <div id="network" hidden>
 <div class="row between"><h2>GitHub 搜索结果</h2><a href="https://github.com/search" id="onGithub" target="_blank" rel="noopener noreferrer">在 GitHub 中查看</a></div>
@@ -184,15 +220,14 @@
 <div class="results" id="results"></div>
 <p class="empty" id="empty" hidden>暂未收录符合条件的模板。可以调整筛选、搜索 GitHub，或直接用校名生成通用模板。</p>
 <nav id="pager" aria-label="模板库分页"></nav>
-</section>
-</div></main>
+</div></section></main>
 <footer class="wrap">
 <span>ThesisKit</span><small>生成通用版式，请按学校最新规范调整</small>
 <span><a href="https://github.com/magic-fortune/ThesisKit/issues/new?template=school.yml" target="_blank" rel="noopener noreferrer">补充学校模板</a><a href="https://github.com/magic-fortune/ThesisKit/issues/new" target="_blank" rel="noopener noreferrer">反馈问题</a></span></footer>
 <dialog id="guide"><div class="row between"><h2>使用指南</h2><button autofocus class="icon" aria-label="关闭指南"><svg><use href="#i-close"/></svg></button></div>
 <h3>怎样生成自己学校的模板？</h3><p>只需填入校名。上传校徽后，图案会按原比例放在封面上。姓名、学号等可以留空，下载后再替换。示例学校与校徽仅供预览，不会写入文件。</p>
-<h3>怎样调整排版？</h3><p>打开「排版设置」可设置字体、字号、行距和页边距。预览展示排版示意，实际分页由 Word 或 XeLaTeX 决定。生成器使用通用格式，校名不能自动确定学院规范。</p>
-<h3>模板里有哪些示例？</h3><p>下方翻页器可浏览全部 11 个示例页面，目录条目可以点击跳转。正文依次展示章、节、小节和四级标题，第 2 章演示公式，第 3 章展示三线表和插图。文中引用对应文末的三条参考文献。请用自己的研究内容替换模拟数据、图表、引文和致谢。</p>
+<h3>怎样调整排版？</h3><p>切换到「排版设置」可设置字体、字号、行距和页边距。预览展示排版示意，实际分页由 Word 或 XeLaTeX 决定。生成器使用通用格式，校名不能自动确定学院规范。</p>
+<h3>模板里有哪些示例？</h3><p>预览底部可以翻阅 11 页样稿。点击目录条目跳到对应章节，点击右下角放大后可调节阅读比例。正文依次展示章、节、小节和四级标题，第 2 章演示公式，第 3 章展示三线表和插图。文中引用对应文末的三条参考文献。请用自己的研究内容替换模拟数据、图表、引文和致谢。</p>
 <h3>下载后怎么用？</h3><p>Word 默认下载可编辑的 .docx，旁边的菜单可下载 .dotx 模板。完成写作后，在目录上右键选择「更新域」，再选择「更新整个目录」。</p>
 <p>LaTeX 下载为 ZIP。可直接导入 Overleaf 并选择 XeLaTeX，或解压后在目录中运行两遍 <code>xelatex main.tex</code>。</p>
 <h3>想找学校发布的版本？</h3><p>「高校模板库」支持按校名、地区、格式、学位和来源筛选。点击书签可在本机收藏链接。点击「搜索 GitHub」才会将搜索词发送至 GitHub。社区项目由各自的作者维护，使用前请核对学校最新要求。</p>
