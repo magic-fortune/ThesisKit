@@ -1,8 +1,8 @@
 # ThesisKit 视觉素材
 
-新界面使用两幅由 OpenAI 内置图像生成工具 `image_gen` 制作的图片，转为 WebP 格式保存在项目内。[书桌背景](../dist/desk.webp) 上的论文由浏览器独立排版。[精装论文](../dist/volumes.webp) 用于模板库页首和 README 的 [项目横幅](banner.png)。装帧上的图案仅作装饰，不代表具体学校。
+新界面使用两幅由 OpenAI 内置图像生成工具 `image_gen` 制作的图片，转为 WebP 格式保存在项目内。[书桌背景](../dist/desk.webp) 上的论文由浏览器独立排版。[精装论文](../dist/volumes.webp) 用于模板库页首和 README 的 [项目横幅](interface/banner.png)。装帧上的图案仅作装饰，不代表具体学校。
 
-[生成器](editor.png) 和 [模板库](school-library.png) 是真实界面截图。[四个样页](pages.png) 来自 [XeLaTeX 编译的示例论文](../dist/example.pdf)。示例中的柱状图根据模拟数据绘制。
+[生成器](interface/editor.png) 和 [模板库](interface/school-library.png) 是真实界面截图。[四个样页](interface/pages.png) 来自 [XeLaTeX 编译的示例论文](../dist/example.pdf)。示例中的柱状图根据模拟数据绘制。
 
 ## 书桌背景提示词
 
