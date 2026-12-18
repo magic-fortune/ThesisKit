@@ -3,6 +3,7 @@ const assert = require('node:assert/strict')
 const { crc32 } = require('node:zlib')
 
 require('../dist/zip.js')
+require('../dist/sample.js')
 require('../dist/word.js')
 require('../dist/latex.js')
 require('../dist/catalog.js')
@@ -107,4 +108,61 @@ test('学校目录使用不重复的 HTTPS 链接，检索字段齐全', () => {
       assert.ok(item[key]?.trim(), item.url + ' ' + key)
     }
   }
+})
+
+test('学校数量按全称去重，来源、格式和地区可筛选', () => {
+  assert.ok(new Set(CATALOG.map(x => x.school)).size >= 60)
+  for (const item of CATALOG) {
+    assert.ok(item.province?.trim())
+    assert.ok(['本科', '研究生', '本科 / 研究生'].includes(item.degree))
+    assert.ok(['Word', 'LaTeX', 'Word / LaTeX'].includes(item.format))
+    const host = new URL(item.url).hostname
+    assert.ok(item.source === 'GitHub' ? host === 'github.com' :
+      item.source === '学校官网' && host.endsWith('.edu.cn'), item.url)
+  }
+})
+
+test('DOCX 和 DOTX 的目录、四级标题、插图、公式和引文均可解析', () => {
+  for (const asTemplate of [false, true]) {
+    const files = makeWord({}, asTemplate)
+    const doc = files['word/document.xml']
+    const bookmarks = new Set(Array.from(doc.matchAll(/<w:bookmarkStart[^>]* w:name="([^"]+)"/g), m => m[1]))
+    for (const [, anchor] of doc.matchAll(/w:anchor="([^"]+)"/g)) assert.ok(bookmarks.has(anchor), anchor)
+    for (let level = 1; level <= 4; level++) assert.ok(doc.includes('w:val="Heading' + level + '"'))
+    assert.ok(files['word/numbering.xml'].includes('%1.%2.%3.%4'))
+    assert.match(doc, /<m:oMath>.*<m:f>/)
+    assert.match(doc, /<w:tblBorders>/)
+    assert.match(doc, /r:embed="rFigure"/)
+    assert.match(doc, /REF FigRate \\h/)
+    assert.match(doc, /REF TabSeats \\h/)
+    assert.match(doc, /REF EqRate \\h/)
+    assert.equal((doc.match(/PAGEREF /g) || []).length, THESIS_SAMPLE.contents.filter(s => s.level <= 3).length)
+    assert.deepEqual(files['word/media/seats.png'], THESIS_SAMPLE.png)
+    for (let i = 1; i <= 3; i++) assert.ok(doc.includes('w:anchor="Bib' + i + '"'))
+  }
+})
+
+test('LaTeX 的四级标题、摘要、图表、公式、文献和附录齐全，交叉引用都有目标', () => {
+  const files = makeLatex(sample)
+  const src = Object.entries(files).filter(([p]) => p.endsWith('.tex')).map(([, data]) => data).join('\n')
+  assert.match(src, /\\tableofcontents/)
+  assert.match(src, /\\setcounter\{tocdepth\}\{2\}/)
+  assert.match(src, /\\subsubsection\{座位使用的判定\}/)
+  assert.match(src, /\\begin\{tabular\*\}/)
+  assert.match(src, /\\begin\{equation\}/)
+  assert.match(src, /\\begin\{figure\}/)
+  assert.match(src, /附录 A/)
+  assert.deepEqual(files['figures/occupancy.png'], THESIS_SAMPLE.png)
+  for (const [, id] of src.matchAll(/\\(?:eq)?ref\{([^}]+)\}/g)) assert.ok(src.includes('\\label{' + id + '}'))
+  for (let i = 1; i <= 3; i++) {
+    assert.ok(src.includes('\\cite{ref' + i + '}'))
+    assert.ok(src.includes('\\bibitem{ref' + i + '}'))
+  }
+})
+
+test('模拟计数与利用率一致，导出的示例图大小正确', () => {
+  const png = Buffer.from(THESIS_SAMPLE.png)
+  assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a')
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1560, 600])
+  for (const [, total, count, rate] of THESIS_SAMPLE.rows.slice(1)) assert.equal(count / total * 100, +rate)
 })

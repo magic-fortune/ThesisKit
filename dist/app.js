@@ -11,8 +11,8 @@
   const edit = $('editor')
   const demoSeal = $('sealImg').getAttribute('src')
   const details = [
-    ['学院','college','学院名称','计算机科学与技术学院'],
-    ['专业','major','专业名称','计算机科学与技术'],
+    ['学院','college','学院名称','信息管理学院'],
+    ['专业','major','专业名称','信息管理与信息系统'],
     ['姓名','author','学生姓名','林知远'],
     ['学号','studentId','学号','2022010608'],
     ['指导教师','advisor','指导教师姓名','陈文博 副教授']
@@ -40,10 +40,10 @@
     const d=read()
     const filled=details.filter(row=>d[row[1]]).length+Number(Boolean(d.date))
     const sample=!d.school && !logo && !d.title && !filled
-    $('sample').hidden=!sample
+    $('findMine').hidden=!d.school
     $('schoolName').textContent=sample?'明远大学':d.school||'学校名称'
     $('kindName').textContent=d.kind
-    $('topic').textContent=sample?'基于深度学习的图像分类研究':d.title||'论文题目'
+    $('topic').textContent=sample?'高校图书馆座位利用率研究':d.title||'论文题目'
     $('sealImg').hidden=!sample && !logo
     if (sample || logo) $('sealImg').src=sample?demoSeal:logo.url
     else $('sealImg').removeAttribute('src')
@@ -58,26 +58,125 @@
     }
     $('month').textContent=sample?'二〇二六年六月':d.date||'年　月'
     $('cover').classList.toggle('long', d.title.length>28||d.school.length>11)
-    $('detailState').textContent=filled?'已填 '+filled+' 项':'姓名、学号等'
+    $('detailState').textContent=filled?'已填 '+filled+' 项':'姓名、学号、导师等'
     $('styleState').textContent=[d.font,edit.elements.namedItem('size').selectedOptions[0].text,d.line+' 倍行距'].join(' · ')
     const margins=['top','right','bottom','left'].map(k=>(d.margins[k]/2.1)+'cqw')
     $('paper').style.setProperty('--margins',margins.join(' '))
-    for (const id of ['abstract','body']) {
+    for (const id of pageOrder.slice(1)) {
       Object.assign($(id).style,{fontFamily:fonts[d.font],fontSize:(d.size*25.4/72/2.1)+'cqw',lineHeight:d.line})
     }
+    fitPreview()
     if (d.school) {
       $('school').removeAttribute('aria-invalid')
       $('schoolError').textContent=''
     }
   }
-  function setPage(page) {
-    for (const btn of $('pageTabs').querySelectorAll('button')) {
-      const active=btn.dataset.page===page
-      btn.setAttribute('aria-pressed',String(active))
-      $(btn.dataset.page).hidden=!active
+  // The preview, Word and TeX share one example, including the simulated observations.
+  const sampleData=THESIS_SAMPLE
+  const pageOrder=['cover','abstract','english','toc','body','methods','figures','conclusion','references','thanks','appendix']
+  const sectionPages=pageOrder.slice(4)
+  const pageLabels=['封面','中文摘要','英文摘要','目录',...sampleData.contents.filter(s=>s.level===1).map(s=>s.title.split('  ')[0])]
+  const pageGroup={english:'abstract',methods:'body',conclusion:'body',thanks:'references',appendix:'references'}
+  let visiblePage='cover'
+  const picture=URL.createObjectURL(new Blob([sampleData.png],{type:'image/png'}))
+  function buildPreview() {
+    const data=sampleData
+    for(const [item,english] of [['abstract',false],['english',true]]){
+      const keys=element('p',null,'keys')
+      keys.append(element('b',english?'Keywords　':'关键词　'),english?data.keywordsEn:data.keywords)
+      $(item).append(element('h3',english?'ABSTRACT':'摘　要'),element('p',english?data.abstractEn:data.abstract),keys)
     }
-    if ($('big').open) $('big').scrollTop=0
+    function addBlock(box,block) {
+      if(block==='@figure'){
+        const img=element('img')
+        img.src=picture
+        img.alt=data.rows.slice(1).map(row=>row[0]+' '+row[3]+'%').join('，')
+        const chart=element('figure')
+        chart.append(img,element('figcaption','图3-1　'+data.figureTitle))
+        box.append(chart)
+      }else if(block==='@table'){
+        const table=element('table')
+        table.createCaption().textContent='表3-1　'+data.tableTitle
+        const head=table.createTHead(),body=table.createTBody()
+        data.rows.forEach((items,i)=>{
+          const row=(i?body:head).insertRow()
+          for(const val of items) row.append(element(i?'td':'th',val))
+        })
+        box.append(table)
+      }else if(block==='@equation'){
+        const equation=element('div',null,'equation')
+        const fraction=element('i')
+        fraction.append(element('span','n'),element('span','N'))
+        equation.append(element('i','R'),' = ',fraction,' × 100%',element('small','（2-1）'))
+        box.append(equation)
+      }else if(block==='@references'){
+        data.references.forEach((text,i)=>{
+          const ref=element('p',null,'entry')
+          ref.append(element('span','['+(i+1)+']'),text)
+          box.append(ref)
+        })
+      }else{
+        const p=element('p')
+        for (const part of block.split(/(\[\d+\])/)) {
+          if(/^\[\d+\]$/.test(part)){
+            const cite=element('button',part)
+            cite.title='查看参考文献 '+part
+            cite.onclick=()=>setPage('references')
+            p.append(cite)
+          }else p.append(part)
+        }
+        box.append(p)
+      }
+    }
+    for (const {page,level,title,number,blocks} of data.contents){
+      const key=sectionPages[page-1]
+      const name=(number?number+'　':'')+title
+      if (level<=3) {
+        const li=element('li',null,level===1?'':'minor indent'+level)
+        const jump=element('button',name)
+        jump.append(element('i'),element('span',page))
+        jump.onclick=()=>setPage(key)
+        li.append(jump)
+        $('contents').append(li)
+      }
+      $(key).append(element('h'+(level+2),name))
+      for (const block of blocks) addBlock($(key),block)
+    }
+    pageOrder.forEach((key,i)=>{
+      $('turnTo').append(new Option((i+1)+' / '+pageOrder.length+'　'+pageLabels[i],key))
+      if(i){
+        const box=$(key),inner=element('div',null,'copy')
+        inner.append(...box.childNodes)
+        box.append(inner,element('div',i<=3?['','I','II','III'][i]:String(i-3),'folio'))
+      }
+    })
   }
+  function fitPreview() {
+    const box=$(visiblePage),inner=box.querySelector('.copy')
+    if(!inner||!box.offsetHeight)return
+    const style=getComputedStyle(box)
+    const available=box.clientHeight-parseFloat(style.paddingTop)-Math.max(parseFloat(style.paddingBottom),box.clientWidth*.1)
+    inner.style.transform=''
+    if(inner.offsetHeight>available)inner.style.transform='scale('+available/inner.offsetHeight+')'
+  }
+  function setPage(page) {
+    visiblePage=page
+    for(const item of pageOrder) $(item).hidden=item!==page
+    for (const btn of $('pageTabs').querySelectorAll('button')) {
+      btn.setAttribute('aria-pressed',String(btn.dataset.page===(pageGroup[page]||page)))
+    }
+    $('turnTo').value=page
+    $('previousPage').disabled=page===pageOrder[0]
+    $('nextPage').disabled=page===pageOrder.at(-1)
+    if ($('big').open) $('big').scrollTop=0
+    fitPreview()
+  }
+  buildPreview()
+  listen('previousPage','click',()=>setPage(pageOrder[pageOrder.indexOf(visiblePage)-1]))
+  listen('nextPage','click',()=>setPage(pageOrder[pageOrder.indexOf(visiblePage)+1]))
+  listen('turnTo','change',e=>setPage(e.target.value))
+  if(window.ResizeObserver)new ResizeObserver(fitPreview).observe($('paper'))
+  setPage('cover')
   for (const btn of $('pageTabs').querySelectorAll('button')) btn.onclick=()=>setPage(btn.dataset.page)
   listen('editor','input',e=>{
     if (e.target.type==='file') return
@@ -249,26 +348,144 @@
   }
   const normalize=t=>t.toLowerCase().replace(/\s+/g,'').normalize('NFKC')
   const query=()=>$('query').value.trim()
-  function bySchool(q) {
-    return CATALOG.find(item=>[item.school,...item.aliases].some(s=>normalize(s)===normalize(q)))?.school
+  const colleges=new Map()
+  const aliases=new Map()
+  for(const item of CATALOG) {
+    const names=colleges.get(item.school)||new Set()
+    for(const name of [item.school,...item.aliases]) {
+      const alias=normalize(name)
+      names.add(alias)
+      if(!aliases.has(alias)) aliases.set(alias,new Set())
+      aliases.get(alias).add(item.school)
+    }
+    colleges.set(item.school,names)
   }
+  function bySchool(q) {
+    const possible=aliases.get(normalize(q))
+    return possible?.size===1?[...possible][0]:null
+  }
+  const locations=[...new Set(CATALOG.map(item=>item.province))].sort((a,b)=>a.localeCompare(b,'zh-CN'))
+  for(const province of locations) $('provinceFilter').append(new Option(province,province))
+  $('badge').textContent=colleges.size
+  $('badge').title=colleges.size+' 所高校'
   function useSchool(name) {
     if (!name) return
     if ($('school').value.trim()!==name) clearLogo()
     $('school').value=name.slice(0,28)
+    hideSuggestions()
     setPage('cover')
     preview()
     location.hash='generate'
   }
+  let selected=-1
+  function hideSuggestions(){
+    selected=-1
+    $('suggestions').hidden=true
+    $('school').setAttribute('aria-expanded','false')
+    $('school').removeAttribute('aria-activedescendant')
+  }
+  function suggest() {
+    const q=normalize(value('school'))
+    const menu=$('suggestions')
+    menu.replaceChildren()
+    hideSuggestions()
+    if(!q||colleges.has(value('school')))return
+    const choices=[...colleges].filter(([,names])=>[...names].some(n=>n.includes(q)))
+      .sort((a,b)=>Number(b[1].has(q))-Number(a[1].has(q)))
+    for(const [name] of choices.slice(0,6)){
+      const option=element('button',name)
+      option.type='button'
+      option.tabIndex=-1
+      option.id='suggest-'+menu.childElementCount
+      option.setAttribute('role','option')
+      option.setAttribute('aria-selected','false')
+      option.append(element('small',CATALOG.find(item=>item.school===name).province))
+      option.onmousedown=e=>e.preventDefault()
+      option.onclick=()=>{
+        $('school').value=name
+        hideSuggestions()
+        setPage('cover')
+        preview()
+      }
+      menu.append(option)
+    }
+    menu.hidden=!menu.childElementCount
+    $('school').setAttribute('aria-expanded',String(!menu.hidden))
+  }
+  listen('school','input',suggest)
+  listen('school','focus',suggest)
+  listen('school','keydown',e=>{
+    if(e.isComposing||$('suggestions').hidden)return
+    const options=[...$('suggestions').children]
+    if(e.key==='Escape')hideSuggestions()
+    if(e.key==='Enter'){
+      e.preventDefault()
+      if(selected>=0||bySchool(value('school'))||options.length===1)options[Math.max(0,selected)].click()
+      else hideSuggestions()
+    }
+    if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+      e.preventDefault()
+      const up=e.key==='ArrowUp'
+      selected=up&&selected===-1?options.length-1:(selected+(up?-1:1)+options.length)%options.length
+      options.forEach((option,i)=>option.setAttribute('aria-selected',String(i===selected)))
+      $('school').setAttribute('aria-activedescendant',options[selected].id)
+    }
+  })
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('.school-field'))hideSuggestions()})
+  document.addEventListener('focusin',e=>{if(e.target!==$('school'))hideSuggestions()})
+  const bookmarks=new Set()
+  const storageKey='thesiskit.saved.urls.v1'
+  try{
+    const urls=JSON.parse(localStorage.getItem(storageKey)||'[]')
+    if(Array.isArray(urls)) for(const url of urls) if(CATALOG.some(item=>item.url===url)) bookmarks.add(url)
+  }catch{}
+  function icon(name) {
+    const ns='http://www.w3.org/2000/svg'
+    const svg=document.createElementNS(ns,'svg')
+    const use=document.createElementNS(ns,'use')
+    use.setAttribute('href','#i-'+name)
+    svg.setAttribute('aria-hidden','true')
+    svg.append(use)
+    return svg
+  }
+  let savedOnly=false
   function card(item) {
     const article=element('article',null,'resource panel')
-    const tags=element('div',null,'tags')
-    for(const s of [item.source,item.degree,item.format]) tags.append(element('span',s,s==='学校官网'?'school':''))
+    const head=element('div',null,'row')
+    const badge=element('div',null,'doc-icon '+(item.format==='LaTeX'?'tex':item.format==='Word'?'word':'mixed'))
+    badge.append(element('span',item.format==='LaTeX'?'TeX':item.format==='Word'?'W':'W +'))
+    badge.setAttribute('aria-hidden','true')
+    const heading=element('div',null,'resource-heading')
+    heading.append(element('h3',item.school),element('small',item.province+'　/　'+item.degree))
+    const save=element('button',null,'icon bookmark')
+    function sync(){
+      save.setAttribute('aria-pressed',String(bookmarks.has(item.url)))
+      save.title=bookmarks.has(item.url)?'取消收藏':'收藏模板'
+      save.setAttribute('aria-label',save.title+' · '+item.school+' '+item.title)
+      $('starCount').textContent=bookmarks.size
+    }
+    save.onclick=()=>{
+      if(bookmarks.has(item.url))bookmarks.delete(item.url)
+      else bookmarks.add(item.url)
+      try{localStorage.setItem(storageKey,JSON.stringify([...bookmarks]))}
+      catch{toast('当前浏览器无法保存收藏，关闭页面后会清除。')}
+      sync()
+      if(savedOnly)filter(page)
+    }
+    save.append(icon('bookmark'))
+    sync()
+    head.append(badge,heading,save)
+    const title=element('h4',item.title)
+    const formats=element('div',null,'formats')
+    for(const f of item.format.split(' / ')) formats.append(element('span',f,f.toLowerCase()))
     const actions=element('div',null,'row between')
     const use=element('button','用此校名生成','quiet')
     use.onclick=()=>useSchool(item.school)
-    actions.append(link(item.source==='学校官网'?'查看官网':'查看仓库',item.url),use)
-    article.append(tags,element('h3',item.school),element('h4',item.title),element('p',item.description),actions)
+    const url=link(item.source==='学校官网'?'学校官网':'GitHub',item.url)
+    url.prepend(icon(item.source==='学校官网'?'school':'github'))
+    url.setAttribute('aria-label',item.school+' '+item.title+' · '+item.source)
+    actions.append(url,use)
+    article.append(head,title,element('p',item.description),formats,actions)
     return article
   }
   let current=null
@@ -277,30 +494,66 @@
     current=null
     $('network').hidden=true
   }
-  function filter() {
+  const selectors=['fileFilter','degreeFilter','sourceFilter','provinceFilter']
+  let page=1
+  const perPage=12
+  function filter(requested=1) {
     const q=normalize(query())
+    const exact=aliases.get(q)
     const all=CATALOG.filter(item=>
       item.format.includes($('fileFilter').value) && item.source.includes($('sourceFilter').value)
       && item.degree.includes($('degreeFilter').value)
-      && (!q || [item.school,item.title,...item.aliases,item.format,item.source].some(s=>normalize(s).includes(q))))
-    $('count').textContent='已收录模板（'+all.length+'）'
+      && (!$('provinceFilter').value||item.province===$('provinceFilter').value)
+      && (!savedOnly || bookmarks.has(item.url))
+      && (!q || (exact?exact.has(item.school):[item.school,item.title,...item.aliases,item.format,item.source,item.province].some(s=>normalize(s).includes(q)))))
+    $('count').textContent=(savedOnly?'我的收藏':'模板列表')+'  '
+    $('count').append(element('small',new Set(all.map(i=>i.school)).size+' 所高校，'+all.length+' 个资源'))
+    $('starCount').textContent=bookmarks.size
+    $('starFilter').setAttribute('aria-pressed',String(savedOnly))
     $('empty').hidden=!!all.length
-    $('useQuery').hidden=!q||query().length>28
-    $('results').replaceChildren(...all.map(card))
+    $('empty').textContent=savedOnly&&!bookmarks.size?'还没有收藏的模板。点击资源右上角的书签，即可在本机收藏。':'未找到符合条件的模板。可以调整筛选、搜索 GitHub，或使用校名生成通用模板。'
+    $('useQuery').hidden=!q||query().length>28||(!bySchool(query())&&all.length>0)
+    const pages=Math.max(1,Math.ceil(all.length/perPage))
+    page=Math.min(requested,pages)
+    $('results').replaceChildren(...all.slice((page-1)*perPage,page*perPage).map(card))
+    const pager=$('pager')
+    pager.hidden=pages===1
+    pager.replaceChildren()
+    function navButton(label,n) {
+      const btn=element('button',label)
+      btn.disabled=n<1||n>pages
+      if(n===page)btn.setAttribute('aria-current','page')
+      btn.onclick=()=>{
+        filter(n)
+        $('count').scrollIntoView({block:'start'})
+        $('count').focus({preventScroll:true})
+      }
+      pager.append(btn)
+    }
+    navButton('上一页',page-1)
+    for(let i=1;i<=pages;i++){
+      if(i===1||i===pages||Math.abs(page-i)<=1)navButton(i,i)
+      else if(i===page-2||i===page+2)pager.append(element('span','…'))
+    }
+    navButton('下一页',page+1)
   }
+  $('count').tabIndex=-1
   function resetSearch(q='') {
     cancelSearch()
     $('query').value=q
-    for (const k of ['fileFilter','degreeFilter','sourceFilter']) $(k).value=''
+    for (const k of selectors)$(k).value=''
+    savedOnly=false
     filter()
   }
+  listen('starFilter','click',()=>{cancelSearch();savedOnly=!savedOnly;filter()})
   listen('clearFilters','click',()=>{resetSearch();$('query').focus()})
   listen('query','input',()=>{cancelSearch();filter()})
-  for(const key of ['fileFilter','degreeFilter','sourceFilter']) listen(key,'change',filter)
+  for(const key of selectors)listen(key,'change',()=>{cancelSearch();filter()})
   listen('useQuery','click',e=>{
     e.preventDefault()
     useSchool(bySchool(query())||query())
   })
+
   function repository(repo) {
     if (!/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/.test(repo.full_name)||repo.full_name.split('/').some(s=>s==='..'||s==='.')) return null
     const node=element('article',null,'resource panel')
@@ -342,6 +595,8 @@
   })
   function route() {
     const library=location.hash==='#library'
+    $('headline').textContent=library?'高校论文模板库':'毕业论文模板生成器'
+    $('subtitle').textContent=library?'收录 '+colleges.size+' 所高校的 '+CATALOG.length+' 个资源，涵盖学校官网与 GitHub 社区项目。':'填入校名，上传校徽，定制你的 Word 与 LaTeX 论文模板。'
     $('generator').hidden=library
     $('library').hidden=!library
     $(library?'libraryTab':'generateTab').setAttribute('aria-current','page')
@@ -351,6 +606,7 @@
     window.scrollTo(0,0)
   }
   function findMine() {
+    hideSuggestions()
     resetSearch(value('school'))
     location.hash='library'
     route()
@@ -360,7 +616,14 @@
   $('guide').querySelector('.icon').onclick=()=>$('guide').close()
   listen('goLibrary','click',()=>{$('guide').close();findMine()})
   window.addEventListener('hashchange',route)
+  function resizeDesk(){
+    const base=edit.offsetHeight
+    if(base) $('generator').style.setProperty('--desk-height',Math.max(540,Math.min(base,Math.max(652,window.innerHeight-40)))+'px')
+  }
+  if(window.ResizeObserver)new ResizeObserver(resizeDesk).observe(edit)
+  window.addEventListener('resize',resizeDesk)
   preview()
   filter()
   route()
+  resizeDesk()
 })()

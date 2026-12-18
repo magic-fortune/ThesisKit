@@ -1,0 +1,26 @@
+name: 推荐高校论文模板
+description: 推荐学校发布的模板或公开维护的社区项目，也可反馈失效链接。
+title: "[模板库] "
+body:
+  - type: input
+    id: school
+    attributes:
+      label: 高校全称
+      placeholder: 桂林电子科技大学
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: 公开来源链接
+      description: 请填写学校的公开下载页面或 GitHub 仓库地址。反馈失效链接时请填写旧地址。
+      placeholder: "https://..."
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 适用范围及说明
+      description: 可注明本科或研究生、适用学院和年份、文件格式，或说明失效情况。请勿公开学号、个人论文及私有资料。
+    validations:
+      required: true

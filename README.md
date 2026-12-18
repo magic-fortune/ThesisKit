@@ -1,57 +1,76 @@
-# ThesisKit · 毕业论文模板工坊
+[![ThesisKit · 毕业论文模板生成器与高校模板库](docs/banner.png)](https://magic-fortune.github.io/ThesisKit/)
 
-[在线生成论文模板](https://magic-fortune.github.io/ThesisKit/)　·　[查找学校已有模板](https://magic-fortune.github.io/ThesisKit/#library)
+<p align="center">
+  <a href="https://magic-fortune.github.io/ThesisKit/"><img src="docs/start.png" height="39" alt="在线生成模板"></a>&nbsp;
+  <a href="https://magic-fortune.github.io/ThesisKit/#library"><img src="docs/browse.png" height="39" alt="浏览高校模板库"></a>&nbsp;
+  <a href="https://magic-fortune.github.io/ThesisKit/example.pdf"><img src="docs/pdf.png" height="39" alt="查看样稿 PDF"></a>&nbsp;
+  <a href="https://github.com/magic-fortune/ThesisKit/issues/new?template=school.yml"><img src="docs/contribute.png" height="39" alt="补充学校模板"></a>
+</p>
 
-填入学校名称，按需上传校徽，直接在浏览器中生成可编辑的毕业论文模板。也可以先在「查找模板」里看看学校是否已经提供了正式版本。
+**想直接开始写？** 填入校名，选好论文类型，即可下载 Word 文档或 LaTeX 工程。校徽、题目和作者信息都可以后补，生成过程在浏览器内完成。
 
-## 生成模板
+**学校有指定格式？** 先去 [高校模板库](https://magic-fortune.github.io/ThesisKit/#library) 查找教务处、研究生院或学院的原文件。生成器提供通用版式，提交前请核对本校当年的要求。
 
-1. 输入学校名称，选择本科毕业设计（论文）、本科毕业论文、硕士学位论文或博士学位论文。
-2. 按需上传校徽。支持不超过 5 MB 的 PNG、JPEG 和 WebP。校徽会按原比例放置，可随时替换或移除。
-3. 填写题目与封面信息，或留到下载后再填。可修改正文字体、字号、行距和四边页边距。
-4. 下载 Word 或 LaTeX。默认示例使用虚构的明远大学，示例数据和校徽不会写入你的文件。
+## 看一份完整的毕业论文样稿
 
-| 下载选项 | 使用方法 |
+[![示例论文第 4、5、7、9 页，依次展示可跳转的目录、四级标题、三线表和插图、参考文献](docs/pages.png)](https://magic-fortune.github.io/ThesisKit/example.pdf)
+
+[打开 11 页 PDF 样稿 ↗](https://magic-fortune.github.io/ThesisKit/example.pdf)　·　以「高校图书馆座位利用率研究」为例，从计数到公式，再到图表与结论。校名、人物和观测数据均为示例，定稿前请替换为自己的材料。
+
+| 页码 | 对照学习 |
+| :--- | :--- |
+| [01 – 03](https://magic-fortune.github.io/ThesisKit/example.pdf#page=1) | 校徽封面、中英文摘要与关键词，前置页用罗马数字编号 |
+| [04 – 05](https://magic-fortune.github.io/ThesisKit/example.pdf#page=4) | 三级目录，正文从 **第 1 章 → 1.1 → 1.1.1 → 1.1.1.1** 逐级展开 |
+| [06 – 08](https://magic-fortune.github.io/ThesisKit/example.pdf#page=6) | 带编号的公式、三线表、插图和交叉引用，表题在上，图题在下 |
+| [09 – 11](https://magic-fortune.github.io/ThesisKit/example.pdf#page=9) | 与正文引文对应的期刊和图书条目、致谢、附录中的原始记录示例 |
+
+## 定制自己的模板
+
+[![ThesisKit 生成器，左侧调整论文信息，右侧实时查看 A4 排版](docs/editor.png)](https://magic-fortune.github.io/ThesisKit/)
+
+选择本科毕业设计、本科毕业论文、硕士或博士学位论文。支持上传 5 MB 以内的 PNG、JPEG、WebP 校徽。展开「排版设置」可改字体、字号、行距和四边页边距。右侧预览可翻页、放大，也可以点击目录条目跳到相应章节。
+
+| 下载 | 怎样使用 |
 | --- | --- |
-| Word 文档（.docx） | 直接编辑。定稿后右击目录，选择「更新域」和「更新整个目录」。 |
-| Word 模板（.dotx） | 在 Word 按钮旁的菜单中选择。可用同一份模板新建多份论文。 |
-| LaTeX 工程（.zip） | 解压后运行两遍 `xelatex main.tex`，或导入 Overleaf 选用 XeLaTeX。 |
+| **Word 文档** · `.docx` | 直接编辑。沿用「标题 1」至「标题 4」添加小节，定稿后右击目录，选择「更新域」→「更新整个目录」。 |
+| **Word 模板** · `.dotx` | 在 Word 下载按钮右侧展开菜单选择。适合用相同版式新建多份文档。 |
+| **LaTeX 工程** · `.zip` | 整包导入 Overleaf 并选用 XeLaTeX，或解压后运行两遍 `xelatex main.tex`。正文分章存放，插图在 `figures/` 下。 |
 
-导出内容包括 A4 封面、中英文摘要、目录、四章正文、参考文献和致谢。网页展示版式示意，实际字形和分页取决于编辑器、字体与排版引擎。**输入校名可定制通用模板，不能自动推断学校全部格式要求。请对照本校教务处、研究生院或学院最新文件调整。**
+## 查找学校已有模板
 
-## 查找已有模板
+[![高校模板库，可筛选地区、学位、格式和来源](docs/school-library.png)](https://magic-fortune.github.io/ThesisKit/#library)
 
-输入「桂林电子科技大学」「桂电」或「GUET」均可查找桂电的相关资源。可按 Word / LaTeX、本科 / 研究生、学校官网 / GitHub 筛选已收录的链接。点击「用此校名生成」只带入校名。学校文件与社区项目由各自发布者提供，请核对适用年份、学院与授权条款。
+目前收录 **101 所高校**，覆盖 28 个省级地区，共 **40 个学校官网入口**和 **66 个 GitHub 项目**。
 
-「搜索 GitHub」按学校名查询公开仓库，结果与收录目录分开展示。请求频率过高或网络不可用时，可使用 GitHub 网页搜索链接或离线目录。在线搜索使用 [GitHub 仓库搜索接口](https://docs.github.com/en/rest/search/search#search-repositories)，无需在页面填入令牌。
+- 试试输入「桂林电子科技大学」「桂电」或 `GUET`。可按地区、学位、格式和来源组合筛选，并将常用链接收藏到当前浏览器。
+- 点击卡片上的「学校官网」或「GitHub」打开原始资源。「用此校名生成」只会将校名带入通用生成器。
+- 未找到学校时，可直接搜索 GitHub 公开项目，也欢迎 [推荐一个模板或报告失效链接](https://github.com/magic-fortune/ThesisKit/issues/new?template=school.yml)。
 
-## 数据和隐私
+<details>
+<summary><strong>隐私与资源来源</strong></summary>
 
-生成器在浏览器内把校徽绘制成 PNG，生成 Word 的 OOXML 文件与 LaTeX 源文件并封装为 ZIP。无后端、无分析脚本、无第三方 CDN。表单不会主动保存到本地存储。仅主动搜索 GitHub 时会向其发送学校搜索词，打开外部链接时会访问相应网站。使用公共电脑后请重置表单并妥善处理下载文件。
+校徽、姓名、学号和论文信息只用于本机预览和生成文件。网站不保存表单，收藏链接存放在浏览器本地。主动点击「搜索 GitHub」时，搜索词会发送到 GitHub。学校与社区模板由原作者维护，请留意年份、学院和各自的许可条款。
 
-## 本地启动与测试
+[高校资源清单](dist/catalog.js) · [论文示例数据](dist/sample.js) · [校园插画制作记录](docs/artwork.md)
 
-静态网站位于 `dist/`，没有前端构建依赖。可直接打开 `dist/index.html` 或在仓库根目录运行以下命令，再访问 [本机预览](http://127.0.0.1:8080/)。
+</details>
+
+<details>
+<summary><strong>本地运行、测试与部署</strong></summary>
+
+静态站点位于 `dist/`，无需前端构建。在项目根目录运行以下命令后，访问 [本机预览](http://127.0.0.1:8080/)。
 
 ```sh
 python3 -m http.server 8080 --directory dist --bind 127.0.0.1
 ```
 
-使用 Node.js 22 或更新版本执行测试和生成单文件离线版。生成的 `ThesisKit.html` 可单独复制到其他设备。
+用 Node.js 22 或更新版本测试导出结果。如需离线版，第二条命令会在项目根目录生成 `ThesisKit.html`。外部资源、在线搜索和 PDF 链接需要网络。
 
 ```sh
 node --test tests/*.test.cjs
 node tools/offline.cjs
 ```
 
-## 发布与更新
+主分支保留源码和文档，GitHub Pages 从 `gh-pages` 分支的根目录发布 `dist/` 内容。也可将 `dist/` 直接部署到其他静态托管服务。仓库中的 macOS 发布脚本会使用 GitHub CLI 创建或更新公开仓库，运行前请先阅读脚本并核对目标账号。
 
-在 macOS 的独立 Git 工作副本中，确保已安装 Git（含 git subtree）、[GitHub CLI](https://cli.github.com/) 和 curl，并将需要公开的内容提交到 `main`。双击 `发布到GitHub.command`，需要时按提示完成浏览器登录。
-
-首次执行会在当前账号下新建公开仓库 `ThesisKit`，发布完整的 main 历史。请确保仓库内没有个人数据、密钥和无关文件。脚本只把 `dist/` 发布到 gh-pages 分支，并通过 [GitHub Pages 接口](https://docs.github.com/en/rest/pages/pages) 启用网站。脚本将输出实际网址并逐项检查线上文件。
-
-同名仓库已存在时，首次创建会停止。后续在同一份本地仓库提交更新后，重新执行脚本即可。它会核对首次创建的仓库 ID，仅允许快进推送。其他平台也可以将 `dist/` 直接部署到静态网站托管服务。
-
-## 补充学校资源
-
-建议优先提交学校官网的论文规范或公开可维护的社区项目。按 `dist/catalog.js` 中的格式添加校名、别名、标题、链接、格式、来源、适用层次和备注，核实链接和适用年份，再运行测试。请勿提交个人论文、私有资料或未经授权的校徽和模板附件。
+</details>

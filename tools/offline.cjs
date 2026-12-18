@@ -5,7 +5,7 @@ const crypto = require('node:crypto')
 const read = name => fs.readFileSync(path.join(__dirname, '..', 'dist', name))
 const scripts=[]
 const hashes=[]
-let page = read('index.html').toString()
+let page = read('index.html').toString().replace(/\?v=\d+(?=")/g,'')
   .replace(/<script defer src="\.\/([\w-]+\.js)"><\/script>/g, (_,name)=>{
     const text = read(name).toString().replace(/\r\n?/g,'\n')
     if (/<\/script/i.test(text)) throw new Error('Cannot inline '+name)
@@ -14,9 +14,11 @@ let page = read('index.html').toString()
     return ''
   })
   .replace('<link rel="stylesheet" href="./styles.css">',()=>'<style>'+read('styles.css')+'</style>')
+  .replace('./example.pdf','https://magic-fortune.github.io/ThesisKit/example.pdf')
+  .replaceAll('./campus.webp',()=> 'data:image/webp;base64,'+read('campus.webp').toString('base64'))
   .replace(/\.\/(favicon|school)\.svg/g,(_,name)=>'data:image/svg+xml;base64,'+read(name+'.svg').toString('base64'))
   .replace("script-src 'self'", 'script-src '+hashes.join(' '))
   .replace('</body>',()=>scripts.join('\n')+'\n</body>')
-if(scripts.length!==5 || /(?:src|href)="\.\//.test(page)) throw new Error('Check local dependencies')
+if(scripts.length!==6 || /(?:src|href)="\.\//.test(page)) throw new Error('Check local dependencies')
 fs.writeFileSync(path.join(__dirname,'..','ThesisKit.html'),page)
 console.log('ThesisKit.html · '+Buffer.byteLength(page)+' bytes')
